@@ -1,5 +1,5 @@
 /* Menyimpan tampilan aplikasi supaya bisa dibuka tanpa internet. Data keuangan tidak lewat sini. */
-const NAMA = 'catatan-uang-v7';
+const NAMA = 'catatan-uang-v8';
 const BERKAS = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'qr.js'];
 
 self.addEventListener('install', e => e.waitUntil(

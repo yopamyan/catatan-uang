@@ -288,7 +288,7 @@ tr.sum td{font-weight:800}
     </div>
   </div>
 </section>
-<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.5 · Riwayat versi</button></div>
+<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.6 · Riwayat versi</button></div>
 </main>
 
 <style>
@@ -348,7 +348,7 @@ tr.sum td{font-weight:800}
   </div>
 </div>
 
-<div id="toast" role="status"><span id="toastT"></span><button id="undo">Batalkan</button></div>
+<div id="toast" role="status"><svg class="cek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg><span id="toastT"></span><button id="undo">Batalkan</button></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}</style>
@@ -402,6 +402,98 @@ document.querySelectorAll('#v-atur .blk').forEach((b, i) => {
 if (innerWidth >= 900) $('#brkd').open = true;
 
 /* ---------- tema ---------- */
+/* ---------- animasi ---------- */
+const mqDiam = matchMedia('(prefers-reduced-motion: reduce)');
+const diam = () => mqDiam.matches || document.hidden || !Element.prototype.animate;
+const gerak = (el, fr, o) => { if (el && !diam()) return el.animate(fr, {duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards', ...o}); };
+const goyang = el => gerak(el, {translate: ['0', '-7px', '6px', '-4px', '3px', '0']}, {duration: 320, easing: 'ease-out'});
+const tik = {x: innerWidth / 2, y: innerHeight / 2};
+
+/* riak dari titik yang dipencet; dilukis di atas tombol supaya tetap jalan walau tombolnya digambar ulang */
+const riak = b => {
+  if (diam()) return;
+  const r = b.getBoundingClientRect(), cs = getComputedStyle(b), d = document.createElement('div'), s = document.createElement('i');
+  if (!r.width) return;
+  const x = tik.x - r.left, y = tik.y - r.top, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+  d.className = 'riak'; d.setAttribute('aria-hidden', 'true');
+  d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};color:${cs.color};z-index:${b.closest('#toast') ? 13 : b.closest('.ov') ? 11 : b.closest('.topw,#fab') ? 8 : 4}`;
+  s.style.cssText = `left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px`;
+  d.append(s); document.body.append(d);
+  s.animate([{transform: 'scale(.1)', opacity: .26}, {transform: 'scale(1)', opacity: .16, offset: .6}, {transform: 'scale(1)', opacity: 0}], {duration: 460, easing: 'ease-out'}).finished.finally(() => d.remove());
+};
+const hapusRiak = () => document.querySelectorAll('.riak').forEach(d => { if (d.style.zIndex === '4') d.remove(); });
+addEventListener('scroll', hapusRiak, {passive: true});
+
+/* percikan kecil saat catatan baru tersimpan */
+const percik = () => {
+  if (diam()) return;
+  const w = ['masuk', 'proyeksi', 'paylater', 'keluar', 'tabung'], n = 14;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'), a = Math.PI * (1.08 + .84 * i / (n - 1)), j = 54 + (i * 37 % 46);
+    d.className = 'percik'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = `left:${tik.x}px;top:${tik.y}px;background:var(--${w[i % w.length]})`; document.body.append(d);
+    d.animate([{transform: 'translate(-50%,-50%) scale(.4)', opacity: 1}, {transform: `translate(${Math.cos(a) * j}px,${Math.sin(a) * j}px) scale(1)`, opacity: 1, offset: .55}, {transform: `translate(${Math.cos(a) * j * 1.15}px,${Math.sin(a) * j * 1.15 + 34}px) scale(.3)`, opacity: 0}], {duration: 720, easing: 'cubic-bezier(.15,.7,.4,1)'}).finished.finally(() => d.remove());
+  }
+};
+
+/* angka berjalan dari nilai lama ke nilai baru, selalu berakhir di teks aslinya */
+const angkaEl = () => [...document.querySelectorAll('.view.on #free,.view.on #kp b,.view.on .pk>div>b')].filter(e => !e.children.length);
+const angkaV = s => /^\s*[-−]?\s*Rp[\d.]+\s*$/.test(s) ? (/[-−]/.test(s) ? -1 : 1) * num(s) : null;
+const hitung = lama => angkaEl().forEach((el, i) => {
+  const akhir = el.textContent, a = angkaV(lama[i] || ''), b = angkaV(akhir);
+  if (a === null || b === null || a === b || diam()) return;
+  const t0 = performance.now(), D = 550; let isi = el.textContent = rp(a);
+  const langkah = t => {
+    if (!el.isConnected || el.textContent !== isi) return;
+    const p = Math.min(1, Math.max(0, (t - t0) / D));
+    el.textContent = isi = p < 1 ? rp(Math.round(a + (b - a) * (1 - (1 - p) ** 3))) : akhir;
+    if (p < 1) requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+});
+
+/* dipanggil setiap ada data yang berubah: gambar ulang, lalu tunjukkan apa yang berubah */
+const simpanMulus = before => {
+  const lama = angkaEl().map(e => e.textContent), x = before ? new Map(JSON.parse(before).tx.map(t => [t.id, JSON.stringify(t)])) : null;
+  save(); render(); hitung(lama);
+  if (!x) return;
+  const beda = S.tx.filter(t => x.get(t.id) !== JSON.stringify(t)).slice(-5);
+  beda.forEach(t => { const el = document.querySelector(`.view.on [data-row="${CSS.escape(t.id)}"]`); if (el) gerak(el, x.has(t.id) ? [{background: 'color-mix(in srgb,var(--teal) 30%,transparent)'}, {background: 'transparent'}] : [{background: 'color-mix(in srgb,var(--teal) 30%,transparent)', opacity: 0, translate: '0 -10px'}, {background: 'color-mix(in srgb,var(--teal) 30%,transparent)', opacity: 1, translate: '0', offset: .25}, {background: 'transparent', opacity: 1, translate: '0'}], {duration: 1300, easing: 'ease-out'}); });
+  if (S.tx.length > x.size) percik();
+};
+
+/* pindah halaman */
+const pindah = (dari, ke) => {
+  hapusRiak();
+  const v = $('#v-' + ke), arah = ROUTES.indexOf(ke) > ROUTES.indexOf(dari) ? 1 : -1;
+  v.querySelectorAll('.band .wrap,.hero .wrap').forEach(e => gerak(e, {opacity: [0, 1], translate: [`${arah * 22}px`, '0']}));
+  [...v.querySelectorAll('.pk>div,.blk')].slice(0, 9).forEach((e, i) => gerak(e, {opacity: [0, 1], translate: ['0 14px', '0']}, {delay: 24 * i}));
+  gerak($(`#nav [data-r="${ke === 'versi' ? 'atur' : ke}"] svg, #nav [href="#${ke === 'versi' ? 'atur' : ke}"] svg`), {scale: [1, 1.28, .94, 1]}, {duration: 380});
+};
+
+/* ganti tema: melebar dari tombol yang dipencet */
+const temaMulus = fn => {
+  if (diam() || !document.startViewTransition) { fn(); return; }
+  const {x, y} = tik, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), v = document.startViewTransition(fn);
+  v.ready.then(() => document.documentElement.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration: 460, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
+  v.finished.catch(() => {});
+};
+
+const TEKAN = 'button,summary,nav.tabs a';
+let dlgLama = '', tutupT = -1e4;
+document.addEventListener('click', e => {
+  /* ketuk ganda di Simpan: ketukan kedua jangan tembus ke yang ada di balik form */
+  if (performance.now() - tutupT < 450 && e.detail && Math.hypot(e.clientX - tik.x, e.clientY - tik.y) < 30 && !e.target.closest('.ov.on')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  const b = e.target.closest && e.target.closest(TEKAN); if (!b) return;
+  /* jendela yang sedang menutup tidak boleh menerima pencetan kedua */
+  if (b.closest('.ov:not(.on)') || (b.closest('#toast') && !$('#toast').classList.contains('on'))) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  dlgLama = $('#dlgH').textContent;
+  if (e.detail && (e.clientX || e.clientY)) { tik.x = e.clientX; tik.y = e.clientY; }
+  else { const r = b.getBoundingClientRect(); tik.x = r.left + r.width / 2; tik.y = r.top + r.height / 2; }
+  if (!b.disabled) riak(b);
+}, true);
+new MutationObserver(ms => ms.forEach(m => { const o = m.target; if (o.classList.contains('ov') && !o.classList.contains('on') && /\bon\b/.test(m.oldValue || '')) { tutupT = performance.now(); if (o.contains(document.activeElement)) document.activeElement.blur(); } }))
+  .observe(document.body, {subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class']});
+
 const THK = 'catatan-uang-tema', hostTheme = document.documentElement.dataset.theme;
 let theme = 'auto';
 try { theme = localStorage.getItem(THK) || 'auto'; } catch (e) {}
@@ -418,7 +510,8 @@ const applyTheme = () => {
   $('#themeBtn').setAttribute('aria-label', dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
   document.querySelectorAll('[data-theme-opt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeOpt === theme));
 };
-const setTheme = t => { theme = t; try { localStorage.setItem(THK, t); } catch (e) {} applyTheme(); };
+let gelapT = effTheme();
+const setTheme = t => { theme = t; try { localStorage.setItem(THK, t); } catch (e) {} const g = effTheme(); g === gelapT ? applyTheme() : temaMulus(applyTheme); gelapT = g; };
 $('#themeBtn').addEventListener('click', () => setTheme(effTheme() === 'dark' ? 'light' : 'dark'));
 mqDark.addEventListener && mqDark.addEventListener('change', applyTheme);
 applyTheme();
@@ -896,7 +989,7 @@ const ROUTES = ['beranda','proyeksi','paylater','laporan','atur','versi'];
 const render = () => {
   if (!S) return;
   const r = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'beranda';
-  if (render.r && render.r !== r) scrollTo(0, 0);
+  const dari = render.r; if (dari && dari !== r) scrollTo(0, 0);
   render.r = r;
   for (const x of ROUTES) $('#v-' + x).classList.toggle('on', x === r);
   document.querySelectorAll('#nav button').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === (r === 'versi' ? 'atur' : r)));
@@ -907,17 +1000,18 @@ const render = () => {
   if (r === 'laporan') renderRep();
   if (r === 'atur') renderSet();
   if (r === 'versi') renderVer();
+  if (dari && dari !== r) pindah(dari, r);
 };
 
 /* ---------- undo + toast ---------- */
 let undoSnap = null, toastT;
 const commit = (msg, before) => {
-  undoSnap = before; save(); render();
+  undoSnap = before; simpanMulus(before);
   $('#toastT').textContent = msg; $('#toast').classList.add('on');
   clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 5000);
 };
 const snap = () => JSON.stringify(S);
-$('#undo').addEventListener('click', () => { if (undoSnap) { S = JSON.parse(undoSnap); CAT = S.cats; undoSnap = null; save(); render(); } $('#toast').classList.remove('on'); });
+$('#undo').addEventListener('click', () => { if (undoSnap) { S = JSON.parse(undoSnap); CAT = S.cats; undoSnap = null; simpanMulus(); } $('#toast').classList.remove('on'); });
 
 /* ---------- form catat ---------- */
 const F = {t:'keluar', k:''};
@@ -1214,6 +1308,21 @@ document.addEventListener('click', e => {
   if (t.dataset.drut) { const before = snap(); S.rut.splice(+t.dataset.drut, 1); commit('Transaksi rutin dihapus', before); return; }
 });
 
+/* setelah semua penangan klik lain selesai: pantulkan pilihan yang aktif, goyangkan kalau isian belum benar */
+document.addEventListener('click', e => {
+  const b = e.target.closest(TEKAN); if (!b || diam()) return;
+  if (b.id === 'fsave' && $('#sheet').classList.contains('on') && !$('#dlg').classList.contains('on')) { goyang(b); goyang($('#fmsg')); return; }
+  if (b.id === 'dlgOk' && $('#dlg').classList.contains('on') && $('#dlgH').textContent === dlgLama) { goyang(b); $('#dlgB').querySelectorAll('.neg').forEach(goyang); return; }
+  if (b.closest('#seg')) [...$('#fbody').children].forEach((c, i) => gerak(c, {opacity: [0, 1], translate: ['0 8px', '0']}, {delay: 25 * i, duration: 200}));
+  if (b.hasAttribute('aria-pressed') || b.closest('.chips,.seg,.tfl')) {
+    const p = document.elementFromPoint(tik.x, tik.y)?.closest('[aria-pressed=true]');
+    gerak(p, {scale: [.92, 1.06, 1]}, {duration: 280});
+  }
+  if (b.dataset.vf !== undefined) document.querySelectorAll('#vL>*').forEach((c, i) => gerak(c, {opacity: [0, 1], translate: ['0 8px', '0']}, {delay: 25 * i, duration: 200}));
+  if (b.dataset.mx && mxO.has(b.dataset.mx)) document.querySelector(`[data-mx="${b.dataset.mx}"]`)?.closest('tbody').querySelectorAll('.rn').forEach((r, i) => gerak(r, {opacity: [0, 1], translate: ['0 -8px', '0']}, {delay: 22 * i, duration: 220}));
+  if (b.id === 'mxAll') document.querySelectorAll('.mx .rn').forEach((r, i) => gerak(r, {opacity: [0, 1]}, {delay: Math.min(10 * i, 200), duration: 200}));
+});
+
 $('#renForm').addEventListener('submit', e => {
   e.preventDefault();
   const n = num($('#rn').value), k = $('#rk').value.trim();
@@ -1418,7 +1527,7 @@ const editTx = id => {
 };
 
 /* ---------- riwayat versi ---------- */
-const RIWAYAT = {"terbaru":"1.5","versi":[{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
+const RIWAYAT = {"terbaru":"1.6","versi":[{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
 const VERSI = RIWAYAT.terbaru;
 const vJ = {baru: 'Baru', ubah: 'Perubahan', perbaikan: 'Perbaikan'};
 let vF = '', vBaru = null, vCek = 'belum';
@@ -1789,6 +1898,28 @@ nav.tabs :is(a,button){white-space:nowrap}nav.tabs :is(a,button) svg{width:22px;
 .vb summary{grid-template-columns:44px minmax(0,1fr) auto 10px!important;padding-bottom:10px!important}.vb summary::after{grid-column:4!important}.vb .av{width:44px;border-radius:10px;background:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#1a1513));color:#fff;font-size:14px}
 .vb ul{list-style:none;margin:0;padding:0 0 4px}.vb li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.45}.vt{font-size:12.5px;font-weight:700;line-height:1.7;color:var(--k)}.v-baru{--k:var(--masuk)}.v-ubah{--k:var(--proyeksi)}.v-perbaikan{--k:var(--keluar)}
 @media(max-width:600px){.vb li{grid-template-columns:1fr;gap:0}}
+
+.riak{position:fixed;overflow:hidden;pointer-events:none}.riak i{position:absolute;border-radius:50%;background:currentColor;opacity:0}
+.percik{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:13}
+.cek{width:22px;height:22px;flex:none}.cek circle{fill:var(--masuk);transform-origin:center}.cek path{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:15}
+@media(prefers-reduced-motion:no-preference){
+:root{interpolate-size:allow-keywords}
+button,summary,nav.tabs a{-webkit-tap-highlight-color:transparent}
+button{transition:scale .22s cubic-bezier(.3,1.6,.5,1),background-color .16s,color .16s,border-color .16s}
+button:not(:disabled):active{scale:.955;transition-duration:.07s,.16s,.16s,.16s}
+[data-row]{transition:scale .18s}[data-row]:active:not(:has(button:active)){scale:.99}
+summary::after{transition:transform .24s}
+.ov{background-color:transparent;transition:background-color .24s,display .24s allow-discrete}.ov.on{background-color:rgba(20,10,8,.45)}
+.ov .panel{translate:0 105%;transition:translate .28s cubic-bezier(.2,.85,.3,1),opacity .2s}.ov.on .panel{translate:0 0}
+@media(min-width:700px){.ov .panel{translate:0 28px;opacity:0}.ov.on .panel{opacity:1}}
+#toast{opacity:0;translate:0 14px;pointer-events:none;transition:opacity .2s,translate .28s cubic-bezier(.3,1.5,.5,1),display .2s allow-discrete}#toast.on{opacity:1;translate:0 0;pointer-events:auto}
+@starting-style{.ov.on{background-color:transparent}.ov.on .panel{translate:0 105%}#toast.on{opacity:0;translate:0 14px}}
+@media(min-width:700px){@starting-style{.ov.on .panel{translate:0 28px;opacity:0}}}
+#toast.on .cek circle{animation:cekB .3s cubic-bezier(.3,1.6,.5,1)}#toast.on .cek path{animation:cekG .3s .14s ease-out backwards}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@supports(interpolate-size:allow-keywords){details::details-content{height:0;overflow:clip;overflow-clip-margin:6px;transition:height .26s cubic-bezier(.2,.8,.3,1),content-visibility .26s allow-discrete}details[open]::details-content{height:auto}}
+}
+@keyframes cekB{from{transform:scale(0)}}@keyframes cekG{from{stroke-dashoffset:15}}
 </style>
 </body>
 </html>

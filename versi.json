@@ -1,6 +1,33 @@
 {
- "terbaru": "1.5",
+ "terbaru": "1.6",
  "versi": [
+  {
+   "v": "1.6",
+   "tgl": "2026-12-24",
+   "judul": "Animasi tombol",
+   "ubah": [
+    [
+     "baru",
+     "Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."
+    ],
+    [
+     "baru",
+     "Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."
+    ],
+    [
+     "baru",
+     "Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."
+    ],
+    [
+     "ubah",
+     "Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."
+    ],
+    [
+     "perbaikan",
+     "Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."
+    ]
+   ]
+  },
   {
    "v": "1.5",
    "tgl": "2026-12-24",

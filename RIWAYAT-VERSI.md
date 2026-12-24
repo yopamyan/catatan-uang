@@ -1,6 +1,24 @@
 # Riwayat versi Catatan uang
 
-Versi terbaru: **1.5**
+Versi terbaru: **1.6**
+
+## 1.6 – Animasi tombol
+
+24 Desember 2026
+
+**Baru**
+
+- Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap.
+- Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot.
+- Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus.
+
+**Perubahan**
+
+- Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan.
+
+**Perbaikan**
+
+- Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form.
 
 ## 1.5 – Riwayat versi
 
