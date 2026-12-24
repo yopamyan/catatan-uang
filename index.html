@@ -148,9 +148,11 @@ button.li:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
 </style>
 <section class="view" id="v-proyeksi">
   <div class="band" style="--b:#5a3fc0"><div class="wrap"><h2>Proyeksi kas 6 bulan</h2><p id="projNote"></p></div></div>
-  <div class="wrap two">
-  <div class="blk sg s-proyeksi"><h2>Bulan demi bulan</h2>
-    <div id="projMain"></div>
+  <div class="wrap">
+  <div class="blk sg s-proyeksi mxP"><h2>Bulan demi bulan</h2>
+    <div class="mxB"><button class="btn-s" id="mxAll">Buka semua rincian</button><p class="small mute">Klik nama baris untuk melihat rinciannya. Klik angka di rincian untuk mengubahnya di bulan itu. Angka kecil adalah selisih dari bulan sebelumnya.<b class="mxG"> Geser tabelnya ke samping untuk melihat bulan berikutnya.</b></p></div>
+    <div id="projMain" tabindex="0" role="region" aria-label="Perbandingan proyeksi per bulan"></div>
+    <p class="small mute" id="mxKet" hidden><i class="mxd"></i>Anggarannya khusus bulan itu, berbeda dari anggaran biasa.</p>
   </div>
   <div class="blk sg s-dompet">
     <h2>Rencana sekali</h2>
@@ -733,9 +735,45 @@ const renderHome = () => {
   $('#projSide').innerHTML = projHTML(P, 'ps');
 };
 
+/* ---------- proyeksi mendatar: bulan jadi kolom, komponen jadi baris ---------- */
+const mxO = new Set();
+const mxN = v => (v < 0 ? '−' : '') + dots(Math.abs(v)).replace(/^$/, '0');
+const mxHTML = P => {
+  const m0 = P[0].m, a = agg(m0), ms = P.map(r => r.m), at0 = mk(today()) === m0;
+  const seri = f => ms.map((m, i) => f(m, i));
+  const rutRow = j => S.rut.map((x, n) => ({x, n})).filter(o => rutJ(o.x) === j).map(({x, n}) => ({lab: `${dot(j === 'masuk' ? x.n : rutK(x))}${esc(x.n)}`, sub: `rutin tgl ${x.tgl}`, v: seri((m, i) => i ? +x.nom || 0 : rutReal(x, m) || (rutInSaldo(x, m) ? 0 : +x.nom || 0)),
+    ket: seri((m, i) => i ? '' : rutReal(x, m) ? 'sudah dicatat' : rutInSaldo(x, m) ? 'termasuk saldo awal' : rutLate(x, m) ? 'belum dicatat' : ''), attr: () => `data-erut="${n}"`}));
+  const renRow = j => S.ren.filter(r => r.j === j).map(r => { const t = renTx(r), m = t ? mk(t.d) : r.m; return {lab: esc(r.k), sub: 'rencana sekali', v: seri((x, i) => x !== m || (t && i) ? 0 : t ? t.n : r.n), ket: seri(x => x === m && t ? 'terealisasi' : ''), attr: i => ms[i] === m ? `data-eren="${r.id}"` : ''}; }).filter(o => o.v.some(Boolean));
+  const katRow = (ks, f, all) => ks.map(k => ({lab: dot(k) + esc(k), v: seri((m, i) => i ? ang(k, m) : f(k)), ov: seri(m => isOv(k, m)), attr: i => `data-eang="${esc(k)}" data-m="${ms[i]}"`})).filter(o => all || o.v.some(Boolean));
+  const beli = [...new Set(S.cic.map(c => c.plid))].map(id => S.pl.find(p => p.id === id)).filter(Boolean).sort((x, y) => x.d < y.d ? -1 : 1).map(p => { const cs = pCic(p.id);
+    return {lab: esc(pName(p)), sub: `${esc(p.p)} · ${dLab(p.d)}`, v: seri((m, i) => cs.filter(c => i ? !c.paid && mk(c.due) === m : c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : c.due <= endOf(m)).reduce((s, c) => s + c.n, 0)), attr: () => `data-goto="${esc(p.p)}"`}; }).filter(o => o.v.some(Boolean));
+  const sisa = (rows, tot, lab) => { const v = seri((m, i) => tot[i] - rows.reduce((s, r) => s + r.v[i], 0)); return v.some(Boolean) ? [...rows, {lab, v, attr: () => ''}] : rows; };
+  const g = [
+    {k: 'pem', c: 'masuk', t: 'Pemasukan', s: 1, v: P.map(r => r.pem), rows: v => sisa([...rutRow('masuk'), ...renRow('masuk')], v, 'Lainnya, sudah dicatat')},
+    {k: 'beban', c: 'keluar', t: 'Beban', s: -1, v: P.map(r => r.beban), rows: v => sisa([...katRow(CAT.keluar, k => Math.max(a.tunai[k] || 0, ang(k, m0) - (a.pl[k] || 0), 0)), ...rutRow('keluar'), ...renRow('keluar')], v, 'Lainnya, sudah dicatat')},
+    {k: 'tab', c: 'tabung', t: 'Tabungan', s: -1, v: P.map(r => r.tab), rows: v => sisa(katRow(CAT.tabung, k => Math.max(a.tab[k] || 0, ang(k, m0)), true), v, 'Lainnya')},
+    {k: 'cic', c: 'paylater', t: 'Cicilan paylater', s: -1, v: P.map(r => r.cic), rows: v => sisa(beli, v, 'Dibayar dari dana paylater')},
+    {k: 'sis', c: 'paylater', t: 'Disisihkan untuk paylater', s: -1, v: P.map(r => r.sis), attr: i => `data-esis="${ms[i]}"`}
+  ];
+  const beda = v => i => { if (!i) return ''; const d = v[i] - v[i - 1]; return `<small>${d ? (d > 0 ? 'naik ' : 'turun ') + dots(Math.abs(d)) : 'tetap'}</small>`; };
+  const td = (i, inner, cls = '', attr = '') => `<td class="${i || !at0 ? '' : 'kini '}${cls}">${attr ? `<button ${attr}>${inner}</button>` : `<span>${inner}</span>`}</td>`;
+  const A = P.map(r => r.akhir), hi = Math.max(0, ...A), lo = Math.min(0, ...A), H = hi - lo || 1, min = A.indexOf(Math.min(...A));
+  return `<table class="mx"><thead><tr><th scope="col">Semua dalam rupiah</th>${ms.map((m, i) => `<th scope="col" class="${i || !at0 ? '' : 'kini'}">${mLab(m, 1)}<small>${i || !at0 ? '&nbsp;' : 'bulan ini'}</small></th>`).join('')}</tr></thead>
+  <tbody class="mxT"><tr><th scope="row">Kas akhir<small>batang menunjukkan perbandingannya</small></th>${P.map((r, i) => td(i, `<span class="mb"><i style="top:${(hi - Math.max(0, r.akhir)) / H * 100}%;height:${Math.max(2, Math.abs(r.akhir) / H * 100)}%;background:${stCol[r.st]}"></i>${lo < 0 ? `<u style="top:${hi / H * 100}%"></u>` : ''}</span><b style="color:${stCol[r.st]}">${mxN(r.akhir)}</b><small>${i === min ? 'terendah' : '&nbsp;'}</small>`)).join('')}</tr></tbody>
+  <tbody><tr class="aw"><th scope="row">Kas awal</th>${P.map((r, i) => td(i, mxN(r.awal))).join('')}</tr></tbody>
+  ${g.map(x => { const on = mxO.has(x.k), d = beda(x.v), rows = x.rows && on ? x.rows(x.v) : [];
+    return `<tbody style="--c:var(--${x.c})"><tr class="gr"><th scope="row">${x.rows ? `<button data-mx="${x.k}" aria-expanded="${on}">${x.t}</button>` : `<span>${x.t}</span>`}</th>${x.v.map((n, i) => td(i, `<b>${n ? (x.s > 0 ? '+' : '−') + mxN(n) : '0'}</b>${d(i)}`, '', x.attr ? x.attr(i) : '')).join('')}</tr>
+    ${rows.map(r => `<tr class="rn"><th scope="row">${r.lab}${r.sub ? `<small>${r.sub}</small>` : ''}</th>${r.v.map((n, i) => td(i, `${n ? mxN(n) : '–'}${r.ket && r.ket[i] ? `<small>${r.ket[i]}</small>` : ''}`, `${n ? '' : 'nol '}${r.ov && r.ov[i] ? 'khs' : ''}`, r.attr(i))).join('')}</tr>`).join('')}</tbody>`; }).join('')}
+  ${P.some(r => r.kor) ? `<tbody><tr class="aw"><th scope="row">Koreksi saldo</th>${P.map((r, i) => td(i, r.kor ? mxN(r.kor) : '–')).join('')}</tr></tbody>` : ''}
+  <tbody class="mxA"><tr><th scope="row">Kas akhir</th>${P.map((r, i) => td(i, `<b style="color:${stCol[r.st]}">${mxN(r.akhir)}</b><span class="pill s-${r.st}">${stLab[r.st]}</span>`)).join('')}</tr>
+  <tr class="ad"><th scope="row">Tambah rencana</th>${ms.map((m, i) => `<td class="${i || !at0 ? '' : 'kini'}"><button class="btn-s" data-addren="${m}" aria-label="Tambah rencana di ${mLab(m)}">+</button></td>`).join('')}</tr></tbody></table>`;
+};
+const mxSemua = ['pem', 'beban', 'tab', 'cic'];
+const mxDraw = P => { const w = $('#projMain'), x = w.scrollLeft; w.innerHTML = mxHTML(P); w.scrollLeft = x; const all = mxSemua.every(k => mxO.has(k)); $('#mxAll').textContent = all ? 'Tutup rincian' : 'Buka semua rincian'; $('#mxAll').setAttribute('aria-pressed', all); $('#mxKet').hidden = !mxO.has('beban') && !mxO.has('tab'); };
+
 const renderProj = () => {
   const P = proj();
-  $('#projMain').innerHTML = projHTML(P, 'pm');
+  mxDraw(P);
   const bad = P.filter(r => r.st !== 'aman');
   $('#projNote').textContent = bad.length
     ? `${bad.length} dari 6 bulan di bawah batas aman ${rp(S.buf)}. Pertama: ${mLab(bad[0].m)}.`
@@ -1047,7 +1085,7 @@ const renDlg = (r, m) => {
       if (!n || !k) { (!k ? $('#dk') : $('#dn')).focus(); return false; }
       const before = snap(), o = {m:$('#dm').value, j:$('#dj').value, k, n};
       if (r) Object.assign(S.ren.find(x => x.id === r.id), o); else S.ren.push({id:uid(), ...o});
-      openP.add(o.m); openS.add(o.m + ':' + (o.j === 'masuk' ? 'pem' : 'beban'));
+      openP.add(o.m); openS.add(o.m + ':' + (o.j === 'masuk' ? 'pem' : 'beban')); mxO.add(o.j === 'masuk' ? 'pem' : 'beban');
       commit(r ? 'Rencana diubah' : 'Rencana ditambahkan', before);
     });
   money('#dn');
@@ -1085,6 +1123,8 @@ document.addEventListener('click', e => {
   if (t.dataset.erut) { rutDlg(+t.dataset.erut); return; }
   if (t.dataset.del) { delTx(t.dataset.del); return; }
   if (t.dataset.edit) { editTx(t.dataset.edit); return; }
+  if (t.dataset.mx) { const k = t.dataset.mx; mxO.has(k) ? mxO.delete(k) : mxO.add(k); mxDraw(proj()); $(`[data-mx="${k}"]`).focus(); return; }
+  if (t.id === 'mxAll') { const all = mxSemua.every(k => mxO.has(k)); mxSemua.forEach(k => all ? mxO.delete(k) : mxO.add(k)); mxDraw(proj()); return; }
   if (t.dataset.jad) { jadDlg(t.dataset.jad); return; }
   if (t.dataset.delpl) { askDelPl(t.dataset.delpl); return; }
   if (t.dataset.plp0 !== undefined) { plP = t.dataset.plp0; renderPL(); $(`[data-plp0="${CSS.escape(plP)}"]`)?.focus(); return; }
@@ -1683,6 +1723,23 @@ nav.tabs :is(a,button){white-space:nowrap}nav.tabs :is(a,button) svg{width:22px;
   .pb{padding:0 10px}.pb summary{grid-template-columns:36px minmax(0,1fr) auto 10px;gap:4px 8px}.pb .tw{display:none}.pb summary::after{grid-column:4}
   .cr{gap:8px}#plT{font-size:12.5px}#plT td,#plT th{padding-inline:2px}
 }
+
+.mxB{display:flex;gap:8px 16px;align-items:center;margin-bottom:8px}.mxB p{margin:0}.mxB .btn-s{flex:none}
+.mx{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:14.5px}.mx th,.mx td{padding:0;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;font-weight:400;font-variant-numeric:tabular-nums}
+.mx thead th:first-child,.mx tbody th{text-align:left;width:200px}.mx th small,.mx td small{display:block;font-size:12px;line-height:1.25;color:var(--mute);font-weight:400}
+.mx thead th{padding:8px 10px;font-weight:800;font-size:15px;line-height:1.2;background:color-mix(in srgb,var(--c) 7%,var(--bg))}.mx thead th:first-child{font-size:12.5px;font-weight:400;color:var(--mute)}
+.mx tbody th{padding:7px 10px 7px 4px;line-height:1.3}.mx td>span,.mx td>button{display:block;width:100%;min-height:40px;padding:8px 10px;text-align:right;line-height:1.3;border:0;background:none;color:inherit;font:inherit;border-radius:8px}
+.mx td>button{cursor:pointer}.mx td>button:hover{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.mx .kini{background:color-mix(in srgb,var(--proyeksi) 11%,var(--bg))}
+.mx .mxT th{font-weight:800}.mx .mb{display:block;height:84px;position:relative;margin:4px 0 8px auto;width:min(46px,70%);padding:0;min-height:0}.mx .mb i{position:absolute;left:0;right:0;border-radius:5px}.mx .mb u{position:absolute;left:-10px;right:-10px;border-top:1px dashed var(--mute)}
+.mx .gr{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.mx .gr th,.mx .gr td b{color:var(--c);font-weight:700}.mx .gr .kini{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.mx .gr th button,.mx .gr th span{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;width:100%;min-height:38px;padding:0 0 0 22px;position:relative;cursor:pointer;display:flex;align-items:center;line-height:1.25}.mx .gr th span{cursor:default}
+.mx .gr th button::before{content:'';position:absolute;left:4px;top:50%;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-50%) rotate(-45deg)}.mx .gr th button[aria-expanded=true]::before{transform:translateY(-70%) rotate(45deg)}
+.mx tbody th{font-size:14px;color:var(--ink)}.mx .rn th{padding-left:26px}.mx .rn .nol{color:var(--mute)}.mx .rn .khs>*{position:relative}.mx .rn .khs>*::before,.mxd{content:'';width:6px;height:6px;border-radius:50%;background:var(--proyeksi)}.mx .rn .khs>*::before{position:absolute;top:6px;right:3px}.mxd{display:inline-block;margin-right:6px;vertical-align:middle}
+.mx .mxA th{font-weight:800;font-size:16px}.mx .mxA b{font-size:16px;display:block}.mx .mxA .pill{font-size:12px;padding:1px 9px}.mx .ad td,.mx .ad th{border-bottom:0;font-weight:400;font-size:14px;color:var(--mute)}.mx .ad td{padding:6px 10px}.mx .ad .btn-s{display:inline-block;width:auto;min-width:40px;min-height:34px;padding:2px 10px;text-align:center;border:1px solid var(--line);background:var(--sf);color:var(--ink)}
+@media(min-width:900px){#rens li{flex-wrap:nowrap}#rens li .g{flex:1 1 auto}.mx thead th{position:sticky;top:62px;z-index:3}#mxKet{margin-bottom:0}}
+@media(min-width:900px) and (max-width:1199px){.mx{font-size:13.5px}.mx thead th:first-child,.mx tbody th{width:150px}.mx td>span,.mx td>button,.mx thead th{padding-inline:6px}.mx .rn th{padding-left:16px}}
+@media(max-width:899px){.mxB{flex-direction:column;align-items:flex-start}.mxP #projMain{overflow-x:auto;margin-inline:-14px;overscroll-behavior-x:contain}.mx{width:max-content;font-size:13.5px}.mx thead th,.mx td{width:94px}.mx thead th{padding-inline:6px}.mx thead th:first-child,.mx tbody th{width:112px;position:sticky;left:0;z-index:2;padding-left:14px;background:color-mix(in srgb,var(--c) 7%,var(--bg));box-shadow:1px 0 0 var(--line)}.mx .gr th{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.mx .gr th button,.mx .gr th span{padding-left:16px}.mx .gr th button::before{left:0}.mx .rn th{padding-left:16px;font-size:13px}.mx td>span,.mx td>button{padding-inline:6px}.mx .gr th button,.mx .gr th span,.mx .mxT th{font-size:13.5px}.mx td small{font-size:11.5px;letter-spacing:-.01em}.mx .gr td small{white-space:nowrap}}@media(min-width:900px){.mxG{display:none}}
 </style>
 </body>
 </html>
