@@ -1,6 +1,21 @@
 {
- "terbaru": "1.6",
+ "terbaru": "1.7",
  "versi": [
+  {
+   "v": "1.7",
+   "tgl": "2026-12-24",
+   "judul": "Batang mendatar dan buka semua",
+   "ubah": [
+    [
+     "baru",
+     "Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."
+    ],
+    [
+     "ubah",
+     "Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."
+    ]
+   ]
+  },
   {
    "v": "1.6",
    "tgl": "2026-12-24",

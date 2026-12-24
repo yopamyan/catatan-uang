@@ -1,6 +1,18 @@
 # Riwayat versi Catatan uang
 
-Versi terbaru: **1.6**
+Versi terbaru: **1.7**
+
+## 1.7 – Batang mendatar dan buka semua
+
+24 Desember 2026
+
+**Baru**
+
+- Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan.
+
+**Perubahan**
+
+- Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek.
 
 ## 1.6 – Animasi tombol
 
