@@ -275,6 +275,20 @@ tr.sum td{font-weight:800}
     </div>
   </div>
 </section>
+<section class="view" id="v-versi">
+  <div class="band" style="--b:#5b5350"><div class="wrap"><h2>Riwayat versi</h2><p id="vNote"></p></div></div>
+  <div class="wrap">
+    <div class="pk s-netral" id="vK"></div>
+    <div class="hcol">
+      <div class="blk sg s-netral"><h2>Perubahan tiap versi</h2><div class="tfl" id="vF" role="group" aria-label="Saring catatan"></div><div id="vL"></div></div>
+      <div>
+        <div class="blk sg s-dompet"><h2>Pembaruan</h2><p id="vS" role="status"></p><button class="btn-s prim" id="vMuat" hidden>Muat versi baru</button><button class="btn-s" id="vUlang">Cek lagi</button></div>
+        <div class="blk sg s-proyeksi"><h2>Rencana pengembangan</h2><ul class="list" id="vR"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.5 · Riwayat versi</button></div>
 </main>
 
 <style>
@@ -878,20 +892,21 @@ const renderSet = () => {
   $('#plp').innerHTML = S.plp.map((p, i) => `<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}">`).join('');
 };
 
-const ROUTES = ['beranda','proyeksi','paylater','laporan','atur'];
+const ROUTES = ['beranda','proyeksi','paylater','laporan','atur','versi'];
 const render = () => {
   if (!S) return;
   const r = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'beranda';
   if (render.r && render.r !== r) scrollTo(0, 0);
   render.r = r;
   for (const x of ROUTES) $('#v-' + x).classList.toggle('on', x === r);
-  document.querySelectorAll('#nav button').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === r));
+  document.querySelectorAll('#nav button').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === (r === 'versi' ? 'atur' : r)));
   $('#tmonth').textContent = mLab(mk(today()));
   renderHome();
   if (r === 'proyeksi') renderProj();
   if (r === 'paylater') renderPL();
   if (r === 'laporan') renderRep();
   if (r === 'atur') renderSet();
+  if (r === 'versi') renderVer();
 };
 
 /* ---------- undo + toast ---------- */
@@ -1123,6 +1138,7 @@ document.addEventListener('click', e => {
   if (t.dataset.erut) { rutDlg(+t.dataset.erut); return; }
   if (t.dataset.del) { delTx(t.dataset.del); return; }
   if (t.dataset.edit) { editTx(t.dataset.edit); return; }
+  if (t.dataset.vf !== undefined) { vF = t.dataset.vf; renderVer(); $(`[data-vf="${vF}"]`).focus(); return; }
   if (t.dataset.mx) { const k = t.dataset.mx; mxO.has(k) ? mxO.delete(k) : mxO.add(k); mxDraw(proj()); $(`[data-mx="${k}"]`).focus(); return; }
   if (t.id === 'mxAll') { const all = mxSemua.every(k => mxO.has(k)); mxSemua.forEach(k => all ? mxO.delete(k) : mxO.add(k)); mxDraw(proj()); return; }
   if (t.dataset.jad) { jadDlg(t.dataset.jad); return; }
@@ -1399,6 +1415,34 @@ const editTx = id => {
     commit('Perubahan tersimpan', before);
   });
   money('#eN'); if ($('#eR')) money('#eR');
+};
+
+/* ---------- riwayat versi ---------- */
+const RIWAYAT = {"terbaru":"1.5","versi":[{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
+const VERSI = RIWAYAT.terbaru;
+const vJ = {baru: 'Baru', ubah: 'Perubahan', perbaikan: 'Perbaikan'};
+let vF = '', vBaru = null, vCek = 'belum';
+const vO = new Set([VERSI]);
+const vCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); return (x[0] - y[0]) || ((x[1] || 0) - (y[1] || 0)); };
+document.addEventListener('toggle', e => { const k = e.target.dataset?.vo; if (k) e.target.open ? vO.add(k) : vO.delete(k); }, true);
+const sahV = d => d && /^\d+\.\d+$/.test(d.terbaru) && Array.isArray(d.versi) && d.versi.length && d.versi.every(x => /^\d+\.\d+$/.test(x.v) && /^\d{4}-\d\d-\d\d$/.test(x.tgl) && x.judul && Array.isArray(x.ubah));
+const cekVer = async () => { vCek = 'cek'; renderVer(); try { const q = await fetch('versi.json', {cache: 'no-store'}); if (!q.ok) throw 0; const d = await q.json(); if (!sahV(d)) throw 0; vBaru = vCmp(d.terbaru, VERSI) > 0 ? d : null; vCek = navigator.onLine ? 'ok' : 'gagal'; } catch (e) { vCek = 'gagal'; } renderVer(); };
+$('#vUlang').addEventListener('click', cekVer);
+$('#vMuat').addEventListener('click', () => location.reload());
+setTimeout(cekVer, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (cekVer.t || 0) > 36e5) { cekVer.t = Date.now(); cekVer(); } });
+const renderVer = () => {
+  const V = vBaru ? vBaru.versi : RIWAYAT.versi, ada = vBaru && vCmp(vBaru.terbaru, VERSI) > 0, ini = V.find(x => x.v === VERSI) || RIWAYAT.versi[0], hit = j => V.reduce((s, x) => s + x.ubah.filter(u => u[0] === j).length, 0);
+  $('#vNote').textContent = ada ? `Versi ${vBaru.terbaru} sudah tersedia.` : `Terpasang versi ${VERSI}. Semua perubahan aplikasi tercatat di sini.`;
+  $('#vK').innerHTML = [['Versi terpasang', VERSI, dLong(ini.tgl)], ['Fitur baru', hit('baru'), `sejak versi ${V[V.length - 1].v}`], ['Perubahan', hit('ubah'), 'pada fitur yang sudah ada'], ['Perbaikan', hit('perbaikan'), 'kesalahan yang dibetulkan']].map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+  $('#vF').innerHTML = [['', 'Semua'], ...Object.entries(vJ)].map(([v, l]) => `<button data-vf="${v}" aria-pressed="${v === vF}">${l}</button>`).join('');
+  $('#vL').innerHTML = V.map(x => { const u = x.ubah.filter(y => !vF || y[0] === vF); if (!u.length) return '';
+    return `<details class="pb vb" data-vo="${esc(x.v)}" ${vF || vO.has(x.v) ? 'open' : ''}><summary><span class="av" aria-hidden="true">${esc(x.v)}</span><span class="pbN"><b>${esc(x.judul)}</b><small>${dLong(x.tgl)} · ${u.length} catatan</small></span>${x.v === VERSI ? '<span class="pill s-aman">terpasang</span>' : ada && vCmp(x.v, VERSI) > 0 ? '<span class="pill s-waspada">belum terpasang</span>' : '<span></span>'}</summary>
+      <ul>${u.map(([j, t]) => `<li><span class="vt v-${esc(j)}">${esc(vJ[j] || j)}</span><span>${esc(t)}</span></li>`).join('')}</ul></details>`; }).join('');
+  const R = (vBaru || RIWAYAT).rencana || [];
+  $('#vR').innerHTML = R.map(x => `<li><div class="g"><div>${esc(x.judul)}</div><div class="small mute">${esc(x.ket)}</div></div><span class="tag">${esc(x.status)}</span></li>`).join('') || '<li class="empty">Belum ada.</li>';
+  $('#vS').textContent = {belum: 'Belum dicek.', cek: 'Mengecek versi terbaru…', gagal: 'Tidak bisa mengecek sekarang. Coba lagi saat tersambung ke internet.', ok: ada ? `Versi ${vBaru.terbaru} sudah tersedia. Datamu tetap aman saat memuatnya.` : 'Kamu sudah memakai versi terbaru.'}[vCek];
+  $('#vMuat').hidden = !ada; $('#vUlang').disabled = vCek === 'cek'; $('#verB').textContent = ada ? `Versi ${vBaru.terbaru} tersedia · Riwayat versi` : `Versi ${VERSI} · Riwayat versi`; $('#verB').classList.toggle('ada', !!ada);
 };
 
 /* ---------- pengaturan ---------- */
@@ -1740,6 +1784,11 @@ nav.tabs :is(a,button){white-space:nowrap}nav.tabs :is(a,button) svg{width:22px;
 @media(min-width:900px){#rens li{flex-wrap:nowrap}#rens li .g{flex:1 1 auto}.mx thead th{position:sticky;top:62px;z-index:3}#mxKet{margin-bottom:0}}
 @media(min-width:900px) and (max-width:1199px){.mx{font-size:13.5px}.mx thead th:first-child,.mx tbody th{width:150px}.mx td>span,.mx td>button,.mx thead th{padding-inline:6px}.mx .rn th{padding-left:16px}}
 @media(max-width:899px){.mxB{flex-direction:column;align-items:flex-start}.mxP #projMain{overflow-x:auto;margin-inline:-14px;overscroll-behavior-x:contain}.mx{width:max-content;font-size:13.5px}.mx thead th,.mx td{width:94px}.mx thead th{padding-inline:6px}.mx thead th:first-child,.mx tbody th{width:112px;position:sticky;left:0;z-index:2;padding-left:14px;background:color-mix(in srgb,var(--c) 7%,var(--bg));box-shadow:1px 0 0 var(--line)}.mx .gr th{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.mx .gr th button,.mx .gr th span{padding-left:16px}.mx .gr th button::before{left:0}.mx .rn th{padding-left:16px;font-size:13px}.mx td>span,.mx td>button{padding-inline:6px}.mx .gr th button,.mx .gr th span,.mx .mxT th{font-size:13.5px}.mx td small{font-size:11.5px;letter-spacing:-.01em}.mx .gr td small{white-space:nowrap}}@media(min-width:900px){.mxG{display:none}}
+
+.verF{text-align:center;padding-block:4px 20px}.verF button{border:0;background:none;color:var(--mute);font-size:13px;min-height:40px;padding:0 14px;text-decoration:underline;text-underline-offset:3px}.verF .ada{color:var(--ink);font-weight:700}#vS{margin:0 0 10px}#v-versi .prim:not([hidden])+.btn-s{margin-left:8px}.verF button:hover{color:var(--ink)}
+.vb summary{grid-template-columns:44px minmax(0,1fr) auto 10px!important;padding-bottom:10px!important}.vb summary::after{grid-column:4!important}.vb .av{width:44px;border-radius:10px;background:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#1a1513));color:#fff;font-size:14px}
+.vb ul{list-style:none;margin:0;padding:0 0 4px}.vb li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.45}.vt{font-size:12.5px;font-weight:700;line-height:1.7;color:var(--k)}.v-baru{--k:var(--masuk)}.v-ubah{--k:var(--proyeksi)}.v-perbaikan{--k:var(--keluar)}
+@media(max-width:600px){.vb li{grid-template-columns:1fr;gap:0}}
 </style>
 </body>
 </html>
