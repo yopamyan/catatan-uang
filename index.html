@@ -184,6 +184,7 @@ tr.sum td{font-weight:800}
   <div class="wrap">
     <div class="tfl s-paylater" id="plF" role="group" aria-label="Saring penyedia"></div>
     <div class="pk s-paylater" id="plK"></div>
+    <div class="blk sg s-ingat" id="plOff" hidden><h2>Jadwal belum sesuai aturan tagihan</h2><ul class="list" id="plOffL"></ul></div>
     <div class="hcol">
       <div>
         <div class="blk sg s-paylater"><h2>Tagihan per bulan</h2><div id="plM"></div></div>
@@ -252,8 +253,8 @@ tr.sum td{font-weight:800}
         <div id="obRows"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px"><button class="btn-s" id="obAdd">+ Bulan berikutnya</button><button class="btn-s prim" id="obSave">Simpan tagihan</button></div>
         <p class="small" id="obMsg"></p></div>
-      <div class="blk"><h2>Jatuh tempo paylater</h2><div class="kv" id="plp"></div>
-        <p class="small mute">Tanggal 5 hanya isian awal. Samakan dengan tagihan di aplikasinya.</p></div>
+      <div class="blk"><h2>Siklus tagihan paylater</h2><div class="kv" id="plp"></div>
+        <p class="small mute">Samakan tanggal jatuh tempo dengan yang tertulis di aplikasi paylater-mu. SPayLater mencetak tagihan 10 hari sebelum jatuh tempo dan memuat pesanan yang sudah selesai. GoPayLater menagih belanja tanggal 1 sampai 14 di tanggal 1 bulan berikutnya, dan belanja tanggal 15 ke atas sebulan setelahnya. Perubahan di sini berlaku untuk belanja baru.</p></div>
     </div>
     <div>
       <div class="blk"><h2>Kategori</h2><div id="cats"></div>
@@ -485,7 +486,9 @@ const eff = (t, set) => {
   if (t.t === 'koreksi' && set.has(t.w)) v += t.n;
   return v;
 };
-const startD = () => S.tx.reduce((d, t) => t.d < d ? t.d : d, today());
+/* paylater tidak menyentuh dompet, jadi tidak ikut menentukan kapan pencatatan saldo dimulai */
+const startD = () => S.tx.reduce((d, t) => t.t !== 'paylater' && t.d < d ? t.d : d, today());
+const freezeD = () => { if (S.sDate || !S.tx.some(t => t.t !== 'paylater')) return false; S.sDate = startD(); return true; };
 const sDate = () => S.sDate || startD();
 const live = (t, d) => t.d >= sDate() && t.d <= today() && (!d || t.d < d);
 const kasAt = d => {
@@ -502,7 +505,7 @@ const agg = (m, upto) => {
   const sD = sDate();
   const L = new Set(S.ren.filter(r => r.txid).map(r => r.txid));
   for (const t of S.tx) {
-    if (mk(t.d) !== m || t.d < sD || (upto && t.d > upto)) continue;
+    if (mk(t.d) !== m || (t.d < sD && t.t !== 'paylater') || (upto && t.d > upto)) continue;
     if (t.t === 'keluar' && (L.has(t.id) || t.rut)) { a.lk += t.n; continue; }
     if (t.t === 'pakai') { a.pakai += t.n; continue; }
     if (t.t === 'masuk') { a.masuk += t.n; a.mk[t.k] = (a.mk[t.k] || 0) + t.n; }
@@ -686,7 +689,7 @@ const renderTx = () => {
     const inn = xs.filter(t => t.t === 'masuk').reduce((s, t) => s + t.n, 0), ou = xs.filter(t => t.t === 'keluar' || t.t === 'bayar').reduce((s, t) => s + cash(t), 0);
     return `<details class="dy" data-day="${d}" ${(txO.has(d) ? txO.get(d) : i < 7) ? 'open' : ''}><summary><span class="dn">${+d.slice(8)}</span><span class="dw"><b>${HR[o.getDay()]}</b><small>${gap === 0 ? 'hari ini' : gap === 1 ? 'kemarin' : gap < 0 ? 'terjadwal' : `${xs.length} transaksi`}</small></span><span class="dt2">${inn ? `<span class="pos">+${rp(inn)}</span>` : ''}${ou ? `<span class="neg">−${rp(ou)}</span>` : ''}</span></summary>
       ${xs.map(t => { const lab = txLabel(t), sub = txSub(t), w = (t.t === 'keluar' || t.t === 'masuk') ? t.w : t.t === 'paylater' ? t.pl : '', wc = t.t === 'paylater' ? PCT[pi(w)] : walCol(w);
-        return `<div class="tx" data-row="${t.id}"><span class="av" style="--c:${txCol(t)}" aria-hidden="true">${esc(txIni(t))}</span><div class="tn"><div>${esc(t.ket || lab)}${t.d < sDate() ? ' <span class="tag">sebelum saldo awal</span>' : ''}</div><small>${t.ket ? `<span class="tk" style="--c:${txCol(t)}">${esc(lab)}</span>` : ''}${(!w || t.t === 'paylater') && sub ? `<span>${esc(sub)}</span>` : ''}${w ? `<span class="wm">${esc(w)}</span>` : ''}</small></div>${w ? `<span class="tw" style="--w:${wc}">${esc(w)}</span>` : '<span class="tw0"></span>'}${txAmt(t)}<button class="ed1" data-edit="${t.id}" aria-label="Ubah ${esc(t.ket || lab)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="x" data-del="${t.id}" aria-label="Hapus ${esc(t.ket || lab)}">×</button></div>`; }).join('')}</details>`;
+        return `<div class="tx" data-row="${t.id}"><span class="av" style="--c:${txCol(t)}" aria-hidden="true">${esc(txIni(t))}</span><div class="tn"><div>${esc(t.ket || lab)}${t.d < sDate() && t.t !== 'paylater' ? ' <span class="tag">sebelum saldo awal</span>' : ''}</div><small>${t.ket ? `<span class="tk" style="--c:${txCol(t)}">${esc(lab)}</span>` : ''}${(!w || t.t === 'paylater') && sub ? `<span>${esc(sub)}</span>` : ''}${w ? `<span class="wm">${esc(w)}</span>` : ''}</small></div>${w ? `<span class="tw" style="--w:${wc}">${esc(w)}</span>` : '<span class="tw0"></span>'}${txAmt(t)}<button class="ed1" data-edit="${t.id}" aria-label="Ubah ${esc(t.ket || lab)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="x" data-del="${t.id}" aria-label="Hapus ${esc(t.ket || lab)}">×</button></div>`; }).join('')}</details>`;
   }).join('') || `<p class="empty">${inM.length ? 'Tidak ada transaksi jenis ini di bulan ini.' : 'Belum ada transaksi bulan ini. Klik <b>+ Catat</b> untuk mencatat yang pertama.'}</p>`;
 };
 
@@ -750,7 +753,7 @@ const renderProj = () => {
 const renderRep = () => {
   const m0 = mk(today());
   const ms = [...new Set([m0, ...S.tx.map(t => mk(t.d))])].sort().reverse();
-  const cur = $('#lm').value || ms[0];
+  const cur = $('#lm').value || m0;
   $('#lm').innerHTML = ms.map(m => `<option value="${m}">${mLab(m)}</option>`).join('');
   $('#lm').value = ms.includes(cur) ? cur : ms[0];
   const m = $('#lm').value, a = agg(m), pr = proj().find(r => r.m === m), isNow = m === m0;
@@ -775,7 +778,7 @@ const renderRep = () => {
   const linked = new Set(S.ren.filter(r => r.txid).map(r => r.txid)), sD = sDate();
   const rIn = {}, rOut = {}, rTab = {}, pk = [];
   for (const t of S.tx) {
-    if (mk(t.d) !== m || t.d < sD || linked.has(t.id) || t.rut) continue;
+    if (mk(t.d) !== m || (t.d < sD && t.t !== 'paylater') || linked.has(t.id) || t.rut) continue;
     if (t.t === 'masuk') rIn[t.k] = (rIn[t.k] || 0) + t.n;
     else if (t.t === 'keluar') { const o = isTab(t.k) ? rTab : rOut; o[t.k] = (o[t.k] || 0) + t.n; }
     else if (t.t === 'paylater' && t.k !== 'Utang awal') rOut[t.k] = (rOut[t.k] || 0) + t.n;
@@ -834,7 +837,7 @@ const renderSet = () => {
       <label>Tanggal<input id="rt${i}" data-rut="${i}" data-f="tgl" inputmode="numeric" value="${r.tgl}"></label>
       <button class="x" data-drut="${i}" aria-label="Hapus ${esc(r.n)}" style="align-self:end">×</button></div>`; }).join('');
   drawOB();
-  $('#plp').innerHTML = S.plp.map((p, i) => `<span>${esc(p.n)}, tanggal</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}">`).join('');
+  $('#plp').innerHTML = S.plp.map((p, i) => `<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}">`).join('');
 };
 
 const ROUTES = ['beranda','proyeksi','paylater','laporan','atur'];
@@ -891,26 +894,32 @@ const drawForm = () => {
     h = chipRow(quick()) + `<div class="g2"><label>Kategori lain<select id="fko"><option value="">pilih…</option>${CAT.keluar.filter(k => !quick().includes(k)).map(k => `<option ${F.k === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
       <label>Paylater<select id="fp">${S.plp.map(p => `<option ${p.n === F.p ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>
       <label>Tenor<select id="ft">${[...new Set([1, 3, 6, 12, F.tenor || 1])].sort((a, b) => a - b).map(n => `<option value="${n}" ${n === (F.tenor || 1) ? 'selected' : ''}>${n} bulan</option>`).join('')}</select></label>
-      <label>Biaya per bulan<input id="ff" inputmode="numeric" placeholder="Rp0" value="${dots(F.fee || 0)}"></label></div>
+      <label>Biaya per bulan<input id="ff" inputmode="numeric" placeholder="Rp0" value="${dots(F.fee || 0)}"></label>
+      <label style="grid-column:1/-1">Cicilan pertama ditagih<select id="fq"></select></label></div>
       <p class="hint" id="fprev"></p>`;
   }
   $('#fbody').innerHTML = renChips() + h;
   prevPL();
 };
+/* bulan cicilan pertama: pilihan sendiri, jadwal yang sudah mulai dibayar, atau aturan platformnya */
+const plFirst = () => { const d = $('#fd').value || today(), old = F.edit && S.tx.find(x => x.id === F.edit), c = old && old.t === 'paylater' ? pCic(old.plid) : [];
+  return c.some(x => x.paid) ? mk(c[0].due) : F.first || firstM($('#fp').value, d); };
+const cutNote = p => /gopay/i.test(p) ? `GoPayLater: belanja sebelum tanggal ${cutOf(p)} ditagih bulan depan, sesudahnya mundur sebulan.` : `${p}: tagihan dicetak tanggal ${cutOf(p)} dan memuat pesanan yang sudah selesai sebelum tanggal itu. Kalau pesanannya selesai belakangan, ganti pilihan di atas.`;
 const prevPL = () => {
   const el = $('#fprev'); if (!el) return;
   const n = num($('#amt').value), t = +$('#ft').value, fee = num($('#ff').value), p = S.plp.find(x => x.n === $('#fp').value);
-  if (!n) { el.textContent = 'Isi nominal untuk melihat jadwal cicilannya.'; return; }
-  const old = F.edit && S.tx.find(x => x.id === F.edit), pl = old && old.t === 'paylater' && S.pl.find(x => x.id === old.plid), d = $('#fd').value || today();
+  const d = $('#fd').value || today(), first = plFirst(), auto = firstM(p.n, d), old = F.edit && S.tx.find(x => x.id === F.edit), pl = old && old.t === 'paylater' && S.pl.find(x => x.id === old.plid);
+  $('#fq').innerHTML = [...new Set([0, 1, 2, 3].map(i => addM(mk(d), i)).filter(m => m + '-' + pad(dueOf(p.n)) > d).concat(first))].sort().map(m => `<option value="${m}" ${m === first ? 'selected' : ''}>${dueOf(p.n)} ${mLab(m)}${m === auto ? ' (sesuai aturan)' : ''}</option>`).join('');
+  $('#fq').disabled = !!pl && pCic(pl.id).some(c => c.paid);
+  if (!n) { el.textContent = cutNote(p.n); return; }
   if (pl) {
-    const r = planCic({p: p?.n, n, tenor: t, fee, d}, pl, pCic(pl.id)), un = r.cics ? r.cics.filter(c => !c.paid) : [];
+    const r = planCic({p: p.n, n, tenor: t, fee, d, first}, pl, pCic(pl.id)), un = r.cics ? r.cics.filter(c => !c.paid) : [];
     el.textContent = r.err || (un.length ? `${un.length} cicilan yang belum dibayar: ${rp(un[0].n)}${un.some(c => c.n !== un[0].n) ? ` sampai ${rp(un[un.length - 1].n)}` : ''} per bulan, mulai ${dLab(un[0].due)} ${un[0].due.slice(0, 4)}.` : 'Semua cicilan sudah dibayar.'); return;
   }
-  const first = addM(mk(d), 1);
-  el.textContent = `${t}× ${rp(Math.ceil(n / t) + fee)} per bulan, mulai ${dLab(first + '-' + pad(Math.min(p?.due || 5, 28)))} ${first.slice(0, 4)}. Kas baru berkurang saat cicilan dibayar.`;
+  el.textContent = `${t}× ${rp(Math.ceil(n / t) + fee)} per bulan, mulai ${dueOf(p.n)} ${mLab(first)}. ${cutNote(p.n)}`;
 };
 const openForm = () => {
-  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, rid: '', rut: '', edit: '', w: '', w2: '', p: ''});
+  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, rid: '', rut: '', edit: '', w: '', w2: '', p: '', first: '', fq: false});
   $('#sheetH').textContent = 'Catat'; $('#fsave').textContent = 'Simpan'; $('#fdel').hidden = true; $('#fmsg').textContent = '';
   $('#amt').value = ''; $('#fd').value = today(); $('#fk').value = '';
   $('#toast').classList.remove('on');
@@ -918,7 +927,7 @@ const openForm = () => {
 };
 $('#fab').addEventListener('click', () => { if (S) openForm(); });
 $('#fdel').addEventListener('click', () => delTx(F.edit));
-$('#fd').addEventListener('change', () => prevPL());
+$('#fd').addEventListener('change', () => { F.first = ''; prevPL(); });
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === F.t) return; $('#fmsg').textContent = ''; F.t = b.dataset.t; F.k = ''; F.rid = ''; F.rut = ''; drawForm(); });
 $('#fbody').addEventListener('click', e => {
   const ub = e.target.closest('[data-rutl]');
@@ -941,7 +950,8 @@ $('#fbody').addEventListener('click', e => {
 $('#fbody').addEventListener('change', e => {
   if (e.target.id === 'fw') F.w = e.target.value;
   if (e.target.id === 'fw2') F.w2 = e.target.value;
-  if (e.target.id === 'fp') F.p = e.target.value;
+  if (e.target.id === 'fp') { F.p = e.target.value; F.first = ''; }
+  if (e.target.id === 'fq') { F.first = e.target.value; F.fq = true; }
   if (e.target.id === 'fko' && e.target.value) { F.k = e.target.value; drawForm(); }
   if (e.target.id === 'ft') F.tenor = +e.target.value;
   prevPL();
@@ -965,7 +975,7 @@ $('#fsave').addEventListener('click', () => {
     nx = {id, t:'transfer', d, n, w, w2, ket, at};
   } else {
     const p = $('#fp').value, tenor = +$('#ft').value, fee = num($('#ff').value), plid = oldPl ? oldPl.id : uid();
-    const r = planCic({plid, p, d, n, tenor, fee}, oldPl, oldPl ? pCic(plid) : []);
+    const r = planCic({plid, p, d, n, tenor, fee, first: plFirst()}, oldPl, oldPl ? pCic(plid) : []);
     if (r.err) { say(r.err); return; }
     pl = {id:plid, p, d, n, k:F.k, tenor, fee}; cics = r.cics; nx = {id, t:'paylater', d, n, k:F.k, pl:p, plid, ket, at};
   }
@@ -974,13 +984,14 @@ $('#fsave').addEventListener('click', () => {
     S.cic = S.cic.filter(c => c.plid !== oldPl.id); S.pl = S.pl.filter(x => x.id !== oldPl.id);
   }
   if (old) S.tx[S.tx.indexOf(old)] = nx; else S.tx.push(nx);
-  if (pl) { const i = S.pl.findIndex(x => x.id === pl.id); if (i < 0) S.pl.push(pl); else S.pl[i] = pl; setCic(pl.id, cics); }
+  if (pl) { const i = S.pl.findIndex(x => x.id === pl.id); if (i < 0) S.pl.push(pl); else S.pl[i] = pl; setCic(pl.id, cics); if (F.fq || isMan(pl.id)) setMan(pl.id, mk(cics[0].due) !== firstM(pl.p, pl.d)); }
   if (old) S.ren.forEach(r => { if (r.txid === id) delete r.txid; });
   const rr = F.rid && (F.t === 'keluar' || F.t === 'masuk') && S.ren.find(x => x.id === F.rid); if (rr) rr.txid = id;
   const no = old && bad(); if (no) { restore(before); say(no); return; }
-  if (old) { $('#sheet').classList.remove('on'); commit('Perubahan tersimpan', before); return; }
+  const pre = nx.t !== 'paylater' && nx.d < sDate() ? '. Tanggalnya sebelum saldo awal, jadi saldo dompet tidak berubah' : '';
+  if (old) { $('#sheet').classList.remove('on'); commit('Perubahan tersimpan' + pre, before); return; }
   $('#sheet').classList.remove('on');
-  commit(`${rp(n)} tersimpan`, before);
+  commit(`${rp(n)} tersimpan${pre}`, before);
 });
 
 /* ---------- dialog kecil ---------- */
@@ -1078,6 +1089,8 @@ document.addEventListener('click', e => {
   if (t.dataset.delpl) { askDelPl(t.dataset.delpl); return; }
   if (t.dataset.plp0 !== undefined) { plP = t.dataset.plp0; renderPL(); $(`[data-plp0="${CSS.escape(plP)}"]`)?.focus(); return; }
   if (t.dataset.plv) { plV = t.dataset.plv; renderPL(); $(`[data-plv="${plV}"]`).focus(); return; }
+  if (t.dataset.fixpl) { const before = snap(), p = S.pl.find(x => x.id === t.dataset.fixpl), r = planCic({...p, plid: p.id, tenor: +p.tenor, fee: +p.fee || 0, first: firstM(p.p, p.d)}, p, pCic(p.id)); setCic(p.id, r.cics); commit(`Cicilan ${pName(p)} mulai ${dLong(pCic(p.id)[0].due)}`, before); return; }
+  if (t.dataset.okpl) { const before = snap(); setMan(t.dataset.okpl, true); commit('Jadwal dibiarkan', before); return; }
   if (t.dataset.plall) { plAll = true; renderPL(); return; }
   if (t.dataset.goto !== undefined) { plP = t.dataset.goto; location.hash = 'paylater'; if (render.r === 'paylater') render(); scrollTo(0, 0); return; }
   if (t.dataset.pay) {
@@ -1154,6 +1167,17 @@ $('#renForm').addEventListener('submit', e => {
 });
 $('#rn').addEventListener('input', e => { const n = num(e.target.value); e.target.value = dots(n); });
 
+/* ---------- siklus tagihan paylater ----------
+   SPayLater: tagihan dicetak 10 hari sebelum jatuh tempo (21->1, 25->5, 1->11, 15->25) dan memuat pesanan yang selesai sebelum tanggal cetak.
+   GoPayLater: transaksi tgl 1-14 ditagih tgl 1 bulan berikutnya, tgl 15 ke atas tgl 1 dua bulan berikutnya. */
+const dueOf = p => +S.plp.find(x => x.n === p)?.due || 1;
+const cutDef = p => /gopay/i.test(p) ? 15 : dueOf(p) > 10 ? dueOf(p) - 10 : dueOf(p) + 20;
+const cutOf = p => +S.defW._cut?.[p] || cutDef(p);
+const firstM = (p, d) => addM(mk(d), (+d.slice(8) >= cutOf(p) ? 1 : 0) + (dueOf(p) > cutOf(p) ? 0 : 1));
+const isMan = id => (S.defW._manual || []).includes(id);
+const setMan = (id, on) => { const a = (S.defW._manual || []).filter(x => x !== id && S.pl.some(p => p.id === x)); if (on) a.push(id); if (a.length || S.defW._manual) S.defW._manual = a; };
+const offRule = () => S.pl.filter(p => { if (p.k === 'Utang awal' || isMan(p.id)) return false; const c = pCic(p.id); return c.length && !c.some(x => x.paid) && mk(c[0].due) !== firstM(p.p, p.d); });
+
 /* ---------- modul paylater ---------- */
 const PC = ['light-dark(#a3198c,#d64fbf)', 'light-dark(#c07000,#b98a2e)', 'light-dark(#0d7680,#3fa9b2)'], PCT = ['#a3198c', '#955600', '#0b626a'];
 const pi = p => Math.max(0, S.plp.findIndex(x => x.n === p)) % PC.length;
@@ -1205,6 +1229,9 @@ const renderPL = () => {
       <div class="pbA">${awal ? '' : `<button class="btn-s prim" data-edit="${pBuy(p)?.id || ''}">Ubah belanja</button>`}<button class="btn-s ${awal ? 'prim' : ''}" data-jad="${p.id}">Ubah jadwal</button><button class="btn-s danger" data-delpl="${p.id}">Hapus</button></div></details>`;
   }).join('') || `<p class="empty">${plV === 'lunas' ? 'Belum ada yang lunas.' : 'Belum ada belanja paylater. Klik <b>+ Catat</b>, pilih Paylater.'}</p>`;
   $('#plD').innerHTML = $('#res').innerHTML;
+  const off = offRule().filter(p => has(p.p));
+  $('#plOff').hidden = !off.length;
+  $('#plOffL').innerHTML = off.map(p => { const c = pCic(p.id)[0]; return `<li><div class="g"><div>${esc(pName(p))} · ${rp(p.n)}</div><div class="small mute">${esc(p.p)}, belanja ${dLong(p.d)}. Sekarang mulai ${dLong(c.due)}, menurut aturannya ${mLab(firstM(p.p, p.d))}.</div></div><div class="ofA"><button class="btn-s prim" data-fixpl="${p.id}">Sesuaikan</button><button class="btn-s" data-okpl="${p.id}">Sudah benar</button></div></li>`; }).join('');
 
   /* belanja per kategori */
   const cat = {}; bought.forEach(p => { cat[p.k] = (cat[p.k] || 0) + p.n; });
@@ -1237,9 +1264,10 @@ const guard = () => { const neg = CAT.tabung.filter(k => tabCat(k) < 0), r0 = ra
   return () => { const k = CAT.tabung.find(k => tabCat(k) < 0 && !neg.includes(k)); return k ? `Tabungan ${k} sudah dipakai lebih besar dari itu. Ubah dulu pemakaiannya.` : rawRes() < 0 && rawRes() < r0 ? 'Dana dari sisihan ini sudah dipakai untuk membayar cicilan. Ubah dulu pembayarannya.' : ''; }; };
 /* jadwal cicilan dari nominal, tenor, biaya. Yang sudah dibayar tidak diubah. */
 const planCic = (v, old, prev = []) => {
-  const day = S.plp.find(x => x.n === v.p)?.due || 5, at = (m, d) => m + '-' + pad(Math.min(d, +endOf(m).slice(8)));
+  const day = dueOf(v.p), at = (m, d) => m + '-' + pad(Math.min(d, +endOf(m).slice(8)));
+  const f0 = prev.length ? mk(prev[0].due) : v.first, gap = (+v.first.slice(0, 4) - +f0.slice(0, 4)) * 12 + (+v.first.slice(5, 7) - +f0.slice(5, 7));
   if (old && old.n === v.n && +old.tenor === v.tenor && (+old.fee || 0) === v.fee) {
-    const gap = (+v.d.slice(0, 4) - +old.d.slice(0, 4)) * 12 + (+v.d.slice(5, 7) - +old.d.slice(5, 7)), same = old.p === v.p;
+    const same = old.p === v.p;
     return {cics: prev.map(c => c.paid || (same && !gap) ? {...c, p: v.p} : {...c, p: v.p, due: at(addM(mk(c.due), gap), same ? +c.due.slice(8) : day)})};
   }
   const paid = prev.filter(c => c.paid), top = Math.max(0, ...paid.map(c => c.ke));
@@ -1252,7 +1280,7 @@ const planCic = (v, old, prev = []) => {
     const c = prev.find(x => x.ke === ke);
     if (c && c.paid) { cics.push({...c, p: v.p, of: v.tenor}); continue; }
     i++;
-    cics.push({id: c ? c.id : uid(), plid: v.plid, p: v.p, ke, of: v.tenor, due: c && old.d === v.d && old.p === v.p ? c.due : at(addM(mk(v.d), ke), day), n: base + (i === slots ? rest - base * slots : 0) + v.fee, paid: false});
+    cics.push({id: c ? c.id : uid(), plid: v.plid, p: v.p, ke, of: v.tenor, due: c && !gap && old.p === v.p ? c.due : at(addM(v.first, ke - 1), day), n: base + (i === slots ? rest - base * slots : 0) + v.fee, paid: false});
   }
   return {cics};
 };
@@ -1289,7 +1317,7 @@ const jadDlg = plid => {
       if (!R.length || R.some(r => !r.paid && (!r.n || !/^\d{4}-\d\d-\d\d$/.test(r.due)))) return dlgErr('Isi tanggal dan nominal semua cicilan.');
       const before = snap(), q = S.pl.find(p => p.id === plid), x = pBuy(q);
       if (awal) { q.p = $('#jP').value; if (x) { x.pl = q.p; x.ket = $('#jK').value.trim(); } R.sort((a, b) => a.due < b.due ? -1 : 1).forEach((r, i) => { r.ke = i + 1; r.of = R.length; r.p = q.p; }); }
-      setCic(plid, R); commit('Jadwal cicilan diubah', before);
+      setCic(plid, R); if (!awal) setMan(plid, mk(pCic(plid)[0].due) !== firstM(q.p, q.d)); commit('Jadwal cicilan diubah', before);
     });
   const tot = () => { const s = R.reduce((a, r) => a + r.n, 0); $('#jT').textContent = `Total cicilan ${rp(s)}.${!awal && s !== pl.n ? ` ${s > pl.n ? 'Biaya' : 'Kurang'} ${rp(Math.abs(s - pl.n))} dari harga ${rp(pl.n)}.` : ''}`; };
   const draw = () => { $('#jR').innerHTML = R.map((r, i) => `<div class="jr"><span>${i + 1}/${R.length}</span>${r.paid ? `<span>${dLong(r.due)}</span><span>${rp(r.n)}</span><span class="pos small">Lunas</span>` : `<input type="date" data-j="${i}" value="${r.due}" aria-label="Jatuh tempo ${i + 1}"><input inputmode="numeric" data-j="${i}" data-n="1" value="${dots(r.n)}" placeholder="Rp0" aria-label="Nominal ${i + 1}">${awal && R.length > 1 ? `<button class="x" data-jx="${i}" aria-label="Hapus cicilan ${i + 1}">×</button>` : '<span></span>'}`}</div>`).join(''); tot(); };
@@ -1303,7 +1331,7 @@ const editTx = id => {
   if (x.t === 'paylater' && x.k === 'Utang awal') { jadDlg(x.plid); return; }
   if (['keluar', 'masuk', 'transfer', 'paylater'].includes(x.t)) {
     openForm(); const pl = x.t === 'paylater' && S.pl.find(p => p.id === x.plid);
-    Object.assign(F, {edit: id, t: x.t, k: x.k || '', w: x.w, w2: x.w2, rut: x.rut || '', rid: S.ren.find(r => r.txid === id)?.id || ''}, pl ? {p: pl.p, tenor: +pl.tenor, fee: +pl.fee || 0} : {});
+    Object.assign(F, {edit: id, t: x.t, k: x.k || '', w: x.w, w2: x.w2, rut: x.rut || '', rid: S.ren.find(r => r.txid === id)?.id || ''}, pl ? {p: pl.p, tenor: +pl.tenor, fee: +pl.fee || 0, first: mk(pCic(pl.id)[0]?.due || addM(mk(x.d), 1) + '-01')} : {});
     $('#sheetH').textContent = 'Ubah transaksi'; $('#fsave').textContent = 'Simpan perubahan'; $('#fdel').hidden = false;
     $('#amt').value = 'Rp' + dots(x.n); $('#fd').value = x.d; $('#fk').value = x.ket || ''; drawForm(); return;
   }
@@ -1342,7 +1370,8 @@ $('#v-atur').addEventListener('input', e => {
   if (el.id === 'buf') later('buf', () => S.buf = num(el.value));
   if (el.dataset.sw) later('sw' + el.dataset.sw, () => S.wal[+el.dataset.sw].s = num(el.value));
   if (el.dataset.ang) later('a' + el.dataset.ang, () => S.ang[el.dataset.ang] = num(el.value));
-  if (el.dataset.plp) later('p' + el.dataset.plp, () => S.plp[+el.dataset.plp].due = Math.min(28, Math.max(1, num(el.value) || 1)));
+  if (el.dataset.plp) later('p' + el.dataset.plp, () => { const p = S.plp[+el.dataset.plp]; p.due = Math.min(28, Math.max(1, num(el.value) || 1)); $('#pc' + el.dataset.plp).value = cutOf(p.n); });
+  if (el.dataset.cut) later('c' + el.dataset.cut, () => { const p = S.plp[+el.dataset.cut].n, v = Math.min(31, num(el.value)), o = {...S.defW._cut}; if (v && v !== cutDef(p)) o[p] = v; else delete o[p]; S.defW._cut = o; });
   if (el.dataset.rut && (el.dataset.f === 'j' || el.dataset.f === 'k')) { const r = S.rut[+el.dataset.rut]; r[el.dataset.f] = el.value; if (el.dataset.f === 'j') r.k = ''; save(); renderSet(); renderHome(); return; }
   if (el.dataset.rut) later('r' + el.dataset.rut + el.dataset.f, () => { const r = S.rut[+el.dataset.rut]; if (el.dataset.f === 'n') r.n = el.value; else if (el.dataset.f === 'nom') r.nom = num(el.value); else r.tgl = Math.min(28, Math.max(1, num(el.value) || 1)); });
 });
@@ -1411,7 +1440,7 @@ const boot = d => {
   S = d; S.angM = S.angM || {}; S.defW = S.defW || {}; S.sisM = S.sisM || {};
   S.cats = S.cats && S.cats.keluar ? S.cats : JSON.parse(JSON.stringify(CAT0)); CAT = S.cats;
   confirmed = JSON.stringify(S); undoSnap = null; pull = false;
-  let mig = false;
+  let mig = freezeD();
   S.rut.forEach(x => { if (!x.j) { x.j = 'masuk'; mig = true; } if (x.k === undefined && CAT.masuk.includes(x.n)) { x.k = x.n; mig = true; } });
   persist(); wire(); setSync('Tersimpan di Sheets'); render();
   if (mig) save();
@@ -1641,6 +1670,7 @@ nav.tabs :is(a,button){white-space:nowrap}nav.tabs :is(a,button) svg{width:22px;
 .pb summary{display:grid;grid-template-columns:36px minmax(0,1fr) 96px auto 10px;gap:4px 12px;align-items:center;padding:10px 4px 12px 0}
 .pb summary .meter{grid-row:2;grid-column:2/-1;margin:2px 0 0}.pb summary::after{grid-row:1;grid-column:5}
 .pbN b,.pbN small,.pbV b,.pbV small{display:block;line-height:1.3}.pbN small,.pbV small{font-size:13px;color:var(--mute)}.pbV{text-align:right;white-space:nowrap}
+.ofA{display:flex;gap:8px;flex-wrap:wrap;flex:none}@media(max-width:600px){#plOffL li{flex-wrap:wrap}#plOffL .g{flex:1 1 100%}}
 .pbA{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .jr{display:grid;grid-template-columns:2em minmax(0,1.5fr) minmax(0,1fr) 2.6em;gap:8px;align-items:center;margin-bottom:8px;min-height:44px}.jr .x{border:0;background:none;color:var(--mute);font-size:22px;padding:0}
 #plT{font-size:14px}#plT td,#plT th{white-space:nowrap;padding-inline:4px}
