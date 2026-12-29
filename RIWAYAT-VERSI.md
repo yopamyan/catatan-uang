@@ -1,6 +1,25 @@
 # Riwayat versi Cakeu Sehat (Catatan Keuangan Sehat)
 
-Versi terbaru: **1.9**
+Versi terbaru: **1.11**
+
+## 1.11 – Kas awal per bulan
+
+29 Desember 2026
+
+**Baru**
+
+- Kas awal tiap bulan di Proyeksi bisa memakai sisa bulan sebelumnya atau mulai dari 0.
+- Tombol untuk mengubah kas awal semua bulan sekaligus.
+
+## 1.10 – Bunga paylater
+
+29 Desember 2026
+
+**Baru**
+
+- Pilihan Tanpa bunga atau Pakai bunga saat mencatat belanja paylater. Bisa diisi persen atau rupiahnya.
+- Bunga awal per penyedia dan tenor bisa diatur di Atur, lengkap dengan penjelasan cara hitungnya.
+- Panel Bunga paylater menunjukkan bunga yang sudah dan masih akan dibayar.
 
 ## 1.9 – Nama baru: Cakeu Sehat
 

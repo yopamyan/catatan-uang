@@ -1,6 +1,40 @@
 {
- "terbaru": "1.9",
+ "terbaru": "1.11",
  "versi": [
+  {
+   "v": "1.11",
+   "tgl": "2026-12-29",
+   "judul": "Kas awal per bulan",
+   "ubah": [
+    [
+     "baru",
+     "Kas awal tiap bulan di Proyeksi bisa memakai sisa bulan sebelumnya atau mulai dari 0."
+    ],
+    [
+     "baru",
+     "Tombol untuk mengubah kas awal semua bulan sekaligus."
+    ]
+   ]
+  },
+  {
+   "v": "1.10",
+   "tgl": "2026-12-29",
+   "judul": "Bunga paylater",
+   "ubah": [
+    [
+     "baru",
+     "Pilihan Tanpa bunga atau Pakai bunga saat mencatat belanja paylater. Bisa diisi persen atau rupiahnya."
+    ],
+    [
+     "baru",
+     "Bunga awal per penyedia dan tenor bisa diatur di Atur, lengkap dengan penjelasan cara hitungnya."
+    ],
+    [
+     "baru",
+     "Panel Bunga paylater menunjukkan bunga yang sudah dan masih akan dibayar."
+    ]
+   ]
+  },
   {
    "v": "1.9",
    "tgl": "2026-12-28",

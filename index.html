@@ -223,7 +223,8 @@ tr.sum td{font-weight:800}
       <div>
         <div class="blk sg s-paylater"><h2>Dana paylater</h2><div id="plD"></div></div>
         <div class="blk sg s-netral"><h2>Utang dari bulan ke bulan</h2><table id="plT"></table></div>
-        <div class="blk sg s-keluar"><h2>Dipakai untuk apa</h2><div id="plC"></div></div>
+        <div class="blk sg s-paylater"><h2>Bunga paylater</h2><div id="plB"></div></div>
+      <div class="blk sg s-keluar"><h2>Dipakai untuk apa</h2><div id="plC"></div></div>
         <div class="blk sg s-dompet"><h2>Riwayat pembayaran dan sisihan</h2><div id="plH"></div></div>
       </div>
     </div>
@@ -283,8 +284,16 @@ tr.sum td{font-weight:800}
         <div id="obRows"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px"><button class="btn-s" id="obAdd">+ Bulan berikutnya</button><button class="btn-s prim" id="obSave">Simpan tagihan</button></div>
         <p class="small" id="obMsg"></p></div>
-      <div class="blk"><h2>Penyedia dan siklus paylater</h2><div class="kv" id="plp"></div>
+      <div class="blk"><h2>Penyedia, siklus, dan bunga paylater</h2><div class="kv" id="plp"></div>
         <div class="addrow npR"><input id="npN" placeholder="Paylater baru" aria-label="Nama paylater baru" maxlength="24"><input id="npD" inputmode="numeric" maxlength="2" placeholder="Jatuh tempo" aria-label="Tanggal jatuh tempo"><button class="btn-s" id="npAdd">Tambah</button></div><p class="small neg" id="npMsg" role="alert"></p>
+        <details class="bngI"><summary>Cara bunga dihitung</summary>
+          <p>Bunga SPayLater dan GoPayLater tetap dari nominal awal, bukan dari sisa utang. Jadi bunganya sama tiap bulan sampai lunas.</p>
+          <p><b>Tagihan per bulan = nominal ÷ tenor + (persen × nominal)</b></p>
+          <p>Contoh: Rp300.000, 3 bulan, 1,95%. Bunganya Rp5.850, jadi tagihannya Rp105.850 per bulan.</p>
+          <p><b>SPayLater:</b> 0% untuk 1 bulan dan produk bertanda Cicilan 0%. Untuk 3 bulan ke atas tergantung level: Starter 3,95%, Classic 2,95–3,95%, Advanced 2,45%, Priority 1,95%.</p>
+          <p><b>GoPayLater:</b> mulai dari 2% untuk 1 dan 3 bulan, 2,75% untuk 6 bulan, dan 2,63% untuk 12 bulan. Persennya bisa berbeda tiap pengguna.</p>
+          <p>Isi nominal dengan total checkout, termasuk ongkir dan biaya admin. Angka di atas dicek 29 Desember 2026. Kalau berbeda dengan aplikasinya, ikuti aplikasinya.</p>
+        </details>
         <p class="small mute">Samakan tanggal jatuh tempo dengan yang tertulis di aplikasi paylater-mu. SPayLater mencetak tagihan 10 hari sebelum jatuh tempo dan memuat pesanan yang sudah selesai. GoPayLater menagih belanja tanggal 1 sampai 14 di tanggal 1 bulan berikutnya, dan belanja tanggal 15 ke atas sebulan setelahnya. Perubahan di sini berlaku untuk belanja baru.</p></div>
     </div>
     <div>
@@ -317,7 +326,7 @@ tr.sum td{font-weight:800}
     </div>
   </div>
 </section>
-<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.9 · Riwayat versi</button></div>
+<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.11 · Riwayat versi</button></div>
 </main>
 
 <style>
@@ -675,7 +684,9 @@ const rutInSaldo = (x, m) => { const s = sDate(); return mk(s) === m && +x.tgl <
 const rutLate = (x, m) => m === mk(today()) && !rutReal(x, m) && !rutInSaldo(x, m) && +x.tgl <= +today().slice(8);
 const rutPend = (m, j) => S.rut.filter(x => rutJ(x) === j && !rutReal(x, m) && !rutInSaldo(x, m)).reduce((s, x) => s + (+x.nom || 0), 0);
 
-const proj = () => {
+const nolM = m => (S.defW._nol || []).includes(m);
+const setNol = (ms, on) => { const m0 = mk(today()), a = (S.defW._nol || []).filter(x => x >= m0 && !ms.includes(x)); if (on) a.push(...ms); S.defW._nol = a.sort(); };
+const proj = asli => {
   const m0 = mk(today()), out = [];
   let prev = 0, pool = 0;
   for (let i = 0; i < 6; i++) {
@@ -703,6 +714,7 @@ const proj = () => {
       r.kor = 0;
       pool = Math.max(0, pool - r.due) + r.sis;
     }
+    r.sisa = r.awal; r.nol = !asli && nolM(m); if (r.nol) r.awal = 0;
     r.akhir = r.awal + r.pem - r.beban - r.tab - r.cic - r.sis + r.kor;
     r.st = r.akhir < 0 ? 'defisit' : r.akhir < S.buf ? 'waspada' : 'aman';
     prev = r.akhir;
@@ -751,7 +763,7 @@ const detHTML = (r, i) => {
   const cics = S.cic.filter(c => i === 0 ? (c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : c.due <= endOf(m)) : (!c.paid && mk(c.due) === m))
     .map(c => li(`${esc(c.p)} ${c.ke}/${c.of}${c.paid ? ' <span class="tag">lunas</span>' : ''}`, rp(c.n))).join('');
   return `<div class="pdet ${openP.has(m) ? 'on' : ''}" data-m="${m}">
-    ${li('Kas awal', rp(r.awal))}
+    ${li('Kas awal' + (r.nol ? ` <span class="tag">mulai 0, sisa ${rp(r.sisa)} tidak dihitung</span>` : ''), rp(r.awal))}
     ${so('pem', 'Pemasukan')}
     ${S.rut.map((x, j) => {
       if (rutJ(x) !== 'masuk') return '';
@@ -788,7 +800,7 @@ const projHTML = (P, key) => {
   const max = Math.max(1, ...P.map(r => Math.abs(r.akhir)));
   return P.map((r, i) => `
     <button class="prow" data-pm="${r.m}" aria-expanded="${openP.has(r.m)}">
-      <span><b>${mLab(r.m, 1)}</b></span>
+      <span><b>${mLab(r.m, 1)}</b>${r.nol ? '<small class="nl">mulai 0</small>' : ''}</span>
       <span class="bar"><i style="width:${Math.max(2, Math.abs(r.akhir) / max * 100)}%;background:${stCol[r.st]}"></i></span>
       <span class="v" style="color:${stCol[r.st]}">${rp(r.akhir)}</span>
     </button>${detHTML(r, i)}`).join('');
@@ -838,7 +850,7 @@ const renderTx = () => {
 const renderHome = () => {
   const f = freeNow(), P = proj(), nx = P[1];
   $('#free').textContent = rp(f.free);
-  $('#kp').innerHTML = `<div><span>Saldo dompet sekarang</span><b>${rp(f.kas)}</b></div><div><span>Saldo proyeksi akhir ${mLab(P[0].m, 1)}</span><b>${rp(P[0].akhir)}</b></div>${f.dana ? `<div><span>Dana paylater</span><b>${rp(f.dana)}</b></div>` : ''}`;
+  $('#kp').innerHTML = `<div><span>Saldo dompet sekarang</span><b>${rp(f.kas)}</b></div><div><span>Saldo proyeksi akhir ${mLab(P[0].m, 1)}</span><b>${rp(proj(true)[0].akhir)}</b></div>${f.dana ? `<div><span>Dana paylater</span><b>${rp(f.dana)}</b></div>` : ''}`;
   $('#brk').innerHTML = `<span>Uang bebas = saldo dompet</span><span>− sisa anggaran ${rp(f.sisaB)}</span><span>− tabungan belum disisihkan ${rp(f.sisaT)}</span><span>− cicilan bulan ini ${rp(f.cic)}</span>`;
   const blank = !S.tx.length && S.wal.every(w => !+w.s);
   $('#nx').innerHTML = blank ? `Saldo dompet masih nol. Isi saldo awal di <button data-r="atur" style="color:inherit;font-weight:800;background:none;border:0;padding:0;min-height:0;text-decoration:underline">Atur</button> agar angka ini berarti.`
@@ -901,7 +913,7 @@ const mxHTML = P => {
   const A = P.map(r => r.akhir), hi = Math.max(0, ...A), lo = Math.min(0, ...A), H = hi - lo || 1, min = A.indexOf(Math.min(...A));
   return `<table class="mx"><thead><tr><th scope="col">Semua dalam rupiah</th>${ms.map((m, i) => `<th scope="col" class="${i || !at0 ? '' : 'kini'}">${mLab(m, 1)}<small>${i || !at0 ? '&nbsp;' : 'bulan ini'}</small></th>`).join('')}</tr></thead>
   <tbody class="mxT"><tr><th scope="row">Kas akhir<small>terendah ${mLab(ms[min], 1)}</small></th>${P.map((r, i) => td(i, `<b style="color:${stCol[r.st]}">${mxN(r.akhir)}</b><span class="mb" aria-hidden="true"><i style="left:${(Math.min(0, r.akhir) - lo) / H * 100}%;width:${Math.max(2, Math.abs(r.akhir) / H * 100)}%;background:${stCol[r.st]}"></i>${lo < 0 ? `<u style="left:${-lo / H * 100}%"></u>` : ''}</span>`)).join('')}</tr></tbody>
-  <tbody><tr class="aw"><th scope="row">Kas awal</th>${P.map((r, i) => td(i, mxN(r.awal))).join('')}</tr></tbody>
+  <tbody><tr class="aw ka"><th scope="row">Kas awal<small>sisa bulan lalu atau 0</small><button data-nolall="${P.every(r => r.nol) ? 0 : 1}">${P.every(r => r.nol) ? 'Semua pakai sisa' : 'Semua mulai 0'}</button></th>${P.map((r, i) => `<td class="${i || !at0 ? '' : 'kini'}"><div class="kaN">${mxN(r.awal)}</div><div class="kaS" role="group" aria-label="Kas awal ${mLab(r.m)}"><button data-nol="0" data-m="${r.m}" aria-pressed="${!r.nol}" aria-label="Pakai sisa bulan sebelumnya">Sisa</button><button data-nol="1" data-m="${r.m}" aria-pressed="${r.nol}" aria-label="Mulai dari 0">0</button></div>${r.nol && r.sisa ? `<small class="${r.sisa < 0 ? 'neg' : ''}">tanpa ${mxN(r.sisa)}</small>` : ''}</td>`).join('')}</tr></tbody>
   ${g.map(x => { const on = mxO.has(x.k), d = beda(x.v), rows = x.rows && on ? x.rows(x.v) : [];
     return `<tbody style="--c:var(--${x.c})"><tr class="gr"><th scope="row">${x.rows ? `<button data-mx="${x.k}" aria-expanded="${on}">${x.t}</button>` : `<span>${x.t}</span>`}</th>${x.v.map((n, i) => td(i, `<b>${n ? (x.s > 0 ? '+' : '−') + mxN(n) : '0'}</b>${d(i)}`, '', x.attr ? x.attr(i) : '')).join('')}</tr>
     ${rows.map(r => `<tr class="rn"><th scope="row">${r.lab}${r.sub ? `<small>${r.sub}</small>` : ''}</th>${r.v.map((n, i) => td(i, `${n ? mxN(n) : '–'}${r.ket && r.ket[i] ? `<small>${r.ket[i]}</small>` : ''}`, `${n ? '' : 'nol '}${r.ov && r.ov[i] ? 'khs' : ''}`, r.attr(i))).join('')}</tr>`).join('')}</tbody>`; }).join('')}
@@ -919,6 +931,8 @@ const renderProj = () => {
   $('#projNote').textContent = bad.length
     ? `${bad.length} dari 6 bulan di bawah batas aman ${rp(S.buf)}. Pertama: ${mLab(bad[0].m)}.`
     : `Semua bulan di atas batas aman ${rp(S.buf)}.`;
+  const nl = P.filter(r => r.nol), mn = nl.filter(r => r.sisa < 0);
+  if (nl.length) $('#projNote').textContent += ` Kas awal ${nl.length === P.length ? 'semua bulan' : nl.map(r => mLab(r.m, 1)).join(', ')} dihitung dari 0.${mn.length ? ` Kekurangan sebelum ${mLab(mn[0].m, 1)} jadi tidak terlihat di bulan itu.` : ''}`;
   const ms = P.map(r => r.m);
   const cur = $('#rm').value;
   $('#rm').innerHTML = ms.map(m => `<option value="${m}">${mLab(m)}</option>`).join('');
@@ -935,7 +949,7 @@ const renderRep = () => {
   const cur = $('#lm').value || m0;
   $('#lm').innerHTML = ms.map(m => `<option value="${m}">${mLab(m)}</option>`).join('');
   $('#lm').value = ms.includes(cur) ? cur : ms[0];
-  const m = $('#lm').value, a = agg(m), pr = proj().find(r => r.m === m), isNow = m === m0;
+  const m = $('#lm').value, a = agg(m), pr = proj(true).find(r => r.m === m), isNow = m === m0;
 
   /* ringkasan: angka yang sama dengan Beranda dan Proyeksi */
   const sumO = o => Object.values(o).reduce((x, y) => x + y, 0);
@@ -950,7 +964,7 @@ const renderRep = () => {
   $('#tSum').innerHTML = `<thead><tr><th>Pos</th><th>Proyeksi</th><th>Realisasi</th></tr></thead><tbody>` +
     rows.map(([l, k, s, c]) => `<tr><td><span class="dot" style="--c:var(--${c})"></span>${l}</td><td>${cell(pr, k, s)}</td><td>${cell(act, k, s)}</td></tr>`).join('') +
     `<tr class="sum"><td>Kas akhir${pr ? ` <span class="pill s-${pr.st}">${stLab[pr.st]}</span>` : ''}</td><td>${pr ? rp(pr.akhir) : '–'}</td><td>${rp(act.akhir)}</td></tr></tbody>`;
-  $('#sumNote').textContent = (isNow ? `Proyeksi = perkiraan akhir bulan, realisasi = sampai hari ini. Realisasi kas akhir = saldo dompet sekarang di Beranda. Proyeksi kas akhir = angka ${mLab(m, 1)} di tab Proyeksi. ` : pr ? '' : 'Bulan yang sudah lewat hanya punya realisasi. ') +
+  $('#sumNote').textContent = (isNow ? `Proyeksi = perkiraan akhir bulan, realisasi = sampai hari ini. Realisasi kas akhir = saldo dompet sekarang di Beranda. ${nolM(m) ? `Tab Proyeksi menghitung ${mLab(m, 1)} mulai dari 0, jadi angkanya berbeda dengan di sini.` : `Proyeksi kas akhir = angka ${mLab(m, 1)} di tab Proyeksi.`} ` : pr ? '' : 'Bulan yang sudah lewat hanya punya realisasi. ') +
     (plBel ? `Belanja lewat paylater ${rp(plBel)} tidak mengurangi kas bulan ini; dibayar lewat cicilan. ` : '') + (resBal() && isNow ? `Saldo dana paylater ${rp(resBal())}.` : '');
 
   /* rincian per kategori; rutin dan rencana digabung ke jenisnya */
@@ -1016,7 +1030,7 @@ const renderSet = () => {
       <label>Tanggal<input id="rt${i}" data-rut="${i}" data-f="tgl" inputmode="numeric" value="${r.tgl}"></label>
       <button class="x" data-drut="${i}" aria-label="Hapus ${esc(r.n)}" style="align-self:end">×</button></div>`; }).join('');
   drawOB();
-  $('#plp').innerHTML = S.plp.map((p, i) => `<b class="plpN">${esc(p.n)}</b>${S.cic.some(c => c.p === p.n) ? '<span></span>' : `<button class="x" data-dplp="${i}" aria-label="Hapus ${esc(p.n)}">×</button>`}<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}">`).join('');
+  $('#plp').innerHTML = S.plp.map((p, i) => `<b class="plpN">${esc(p.n)}</b>${S.cic.some(c => c.p === p.n) ? '<span></span>' : `<button class="x" data-dplp="${i}" aria-label="Hapus ${esc(p.n)}">×</button>`}<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}"><span class="bngA">${esc(p.n)}, bunga per bulan (%)</span><div class="bngG">${BT.map(t => `<label>${t} bulan<input inputmode="decimal" maxlength="6" data-bng="${i}:${t}" id="bg${i}_${t}" value="${pctS(bungaOf(p.n, t))}"></label>`).join('')}</div>`).join('');
 };
 
 const ROUTES = ['beranda','proyeksi','paylater','laporan','atur','versi'];
@@ -1078,8 +1092,11 @@ const drawForm = () => {
     h = chipRow(quick()) + `<div class="g2"><label>Kategori lain<select id="fko"><option value="">pilih…</option>${CAT.keluar.filter(k => !quick().includes(k)).map(k => `<option ${F.k === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
       <label>Paylater<select id="fp">${S.plp.map(p => `<option ${p.n === F.p ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>
       <label>Tenor<select id="ft">${[...new Set([1, 3, 6, 12, F.tenor || 1])].sort((a, b) => a - b).map(n => `<option value="${n}" ${n === (F.tenor || 1) ? 'selected' : ''}>${n} bulan</option>`).join('')}</select></label>
-      <label>Biaya per bulan<input id="ff" inputmode="numeric" placeholder="Rp0" value="${dots(F.fee || 0)}"></label>
-      <label style="grid-column:1/-1">Cicilan pertama ditagih<select id="fq"></select></label></div>
+      <label>Cicilan pertama ditagih<select id="fq"></select></label>
+      <div class="bngT"><span id="bngL">Bunga</span><div class="seg" role="group" aria-labelledby="bngL"><button type="button" data-bng0="0">Tanpa bunga</button><button type="button" data-bng0="1">Pakai bunga</button></div></div>
+      <label class="bngR">Bunga per bulan (%)<input id="fr" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="6"></label>
+      <label class="bngR">Atau rupiahnya per bulan<input id="ff" inputmode="numeric" autocomplete="off" placeholder="Rp0"></label>
+      <p class="bngH" id="fbt" aria-live="polite"></p></div>
       <p class="hint" id="fprev"></p>`;
   }
   $('#fbody').innerHTML = renChips() + h;
@@ -1091,19 +1108,20 @@ const plFirst = () => { const d = $('#fd').value || today(), old = F.edit && S.t
 const cutNote = p => /gopay/i.test(p) ? `GoPayLater: belanja sebelum tanggal ${cutOf(p)} ditagih bulan depan, sesudahnya mundur sebulan.` : !/shopee|spay/i.test(p) ? `${p}: belanja mulai tanggal ${cutOf(p)} masuk tagihan berikutnya. Kalau berbeda, ubah tanggalnya di Atur.` : `${p}: tagihan dicetak tanggal ${cutOf(p)} dan memuat pesanan yang sudah selesai sebelum tanggal itu. Kalau pesanannya selesai belakangan, ganti pilihan di atas.`;
 const prevPL = () => {
   const el = $('#fprev'); if (!el) return;
-  const n = num($('#amt').value), t = +$('#ft').value, fee = num($('#ff').value), p = S.plp.find(x => x.n === $('#fp').value);
+  bungaIsi();
+  const n = num($('#amt').value), t = +$('#ft').value, fee = feeNow(), p = S.plp.find(x => x.n === $('#fp').value);
   const d = $('#fd').value || today(), first = plFirst(), auto = firstM(p.n, d), old = F.edit && S.tx.find(x => x.id === F.edit), pl = old && old.t === 'paylater' && S.pl.find(x => x.id === old.plid);
-  $('#fq').innerHTML = [...new Set([0, 1, 2, 3].map(i => addM(mk(d), i)).filter(m => m + '-' + pad(dueOf(p.n)) > d).concat(first))].sort().map(m => `<option value="${m}" ${m === first ? 'selected' : ''}>${dueOf(p.n)} ${mLab(m)}${m === auto ? ' (sesuai aturan)' : ''}</option>`).join('');
+  $('#fq').innerHTML = [...new Set([0, 1, 2, 3].map(i => addM(mk(d), i)).filter(m => m + '-' + pad(dueOf(p.n)) > d).concat(first))].sort().map(m => `<option value="${m}" ${m === first ? 'selected' : ''}>${dueOf(p.n)} ${mLab(m, 1)}${m === auto ? ' (aturan)' : ''}</option>`).join('');
   $('#fq').disabled = !!pl && pCic(pl.id).some(c => c.paid);
   if (!n) { el.textContent = cutNote(p.n); return; }
   if (pl) {
     const r = planCic({p: p.n, n, tenor: t, fee, d, first}, pl, pCic(pl.id)), un = r.cics ? r.cics.filter(c => !c.paid) : [];
     el.textContent = r.err || (un.length ? `${un.length} cicilan yang belum dibayar: ${rp(un[0].n)}${un.some(c => c.n !== un[0].n) ? ` sampai ${rp(un[un.length - 1].n)}` : ''} per bulan, mulai ${dLab(un[0].due)} ${un[0].due.slice(0, 4)}.` : 'Semua cicilan sudah dibayar.'); return;
   }
-  el.textContent = `${t}× ${rp(Math.ceil(n / t) + fee)} per bulan, mulai ${dueOf(p.n)} ${mLab(first)}. ${cutNote(p.n)}`;
+  el.textContent = `${t}× ${rp(Math.floor(n / t) + fee)} per bulan, mulai ${dueOf(p.n)} ${mLab(first)}. ${cutNote(p.n)}`;
 };
 const openForm = () => {
-  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, rid: '', rut: '', edit: '', w: '', w2: '', p: '', first: '', fq: false});
+  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, bt: false, bOn: false, rate: 0, bm: 'p', rid: '', rut: '', edit: '', w: '', w2: '', p: '', first: '', fq: false});
   $('#sheetH').textContent = 'Catat'; $('#fsave').textContent = 'Simpan'; $('#fdel').hidden = true; $('#fmsg').textContent = '';
   $('#amt').value = ''; $('#fd').value = today(); $('#fk').value = '';
   $('#toast').classList.remove('on');
@@ -1140,7 +1158,40 @@ $('#fbody').addEventListener('change', e => {
   if (e.target.id === 'ft') F.tenor = +e.target.value;
   prevPL();
 });
-$('#fbody').addEventListener('input', e => { if (e.target.id === 'ff') { F.fee = num(e.target.value); e.target.value = dots(F.fee); prevPL(); } });
+/* ---------- bunga paylater ----------
+   SPayLater dan GoPayLater memakai bunga tetap: persen x nominal awal, sama tiap bulan sampai lunas.
+   Tagihan per bulan = nominal / tenor + bunga. Yang disimpan tetap rupiahnya (biaya_per_bulan), persennya hanya alat hitung. */
+const BT = [1, 3, 6, 12];
+const bDef = (p, t) => /gopay/i.test(p) ? (t <= 3 ? 2 : t <= 6 ? 2.75 : 2.63) : /shopee|spay/i.test(p) ? (t === 1 ? 0 : 2.95) : 0;
+const bungaOf = (p, t) => { const o = S.defW._bunga?.[p], k = BT.includes(t) ? t : BT.filter(x => x <= t).pop(); return o && o[k] !== undefined ? +o[k] : bDef(p, t); };
+const persen = v => { const x = String(v).replace(',', '.').replace(/[^\d.]/g, ''); return Math.min(100, Math.round((parseFloat(x) || 0) * 100) / 100); };
+const pctS = v => String(Math.round(v * 100) / 100).replace('.', ',');
+const feeNow = () => F.bOn ? F.fee : 0;
+const bungaSet = pl => { const n = +pl.n, fee = +pl.fee || 0, r = n ? Math.round(fee / n * 10000) / 100 : 0; return {bt: true, bOn: fee > 0, rate: r, bm: Math.round(n * r / 100) === fee ? 'p' : 'r'}; };
+const bungaIsi = () => {
+  const n = num($('#amt').value), t = +$('#ft').value, p = $('#fp').value, ff = $('#ff'), fr = $('#fr'), act = document.activeElement;
+  if (!F.bt) { F.rate = bungaOf(p, t); F.bOn = F.rate > 0; F.bm = 'p'; }
+  if (F.bm === 'p') F.fee = Math.round(n * F.rate / 100); else F.rate = n ? F.fee / n * 100 : 0;
+  if (act !== ff) ff.value = F.fee ? dots(F.fee) : '';
+  if (act !== fr) fr.value = F.rate ? pctS(F.rate) : '';
+  document.querySelectorAll('#fbody [data-bng0]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.bng0 === '1') === F.bOn));
+  document.querySelectorAll('#fbody .bngR').forEach(e => { e.hidden = !F.bOn; });
+  const fee = feeNow();
+  $('#fbt').textContent = !n || !fee ? '' : `${rp(n)} + bunga ${rp(fee * t)}${t > 1 ? ` (${rp(fee)} × ${t})` : ''} = ${rp(n + fee * t)}`;
+};
+$('#fbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-bng0]'); if (!b) return;
+  F.bt = true; F.bOn = b.dataset.bng0 === '1'; $('#fmsg').textContent = '';
+  if (F.bOn && !(F.rate > 0 || F.fee > 0)) { F.rate = bungaOf($('#fp').value, +$('#ft').value); F.bm = 'p'; }
+  prevPL(); if (F.bOn && !F.rate) $('#fr').focus();
+});
+$('#fbody').addEventListener('input', e => {
+  if (e.target.id === 'fr') { F.bt = true; F.bm = 'p'; F.rate = persen(e.target.value); prevPL(); }
+  if (e.target.id === 'ff') { F.bt = true; F.bm = 'r'; F.fee = num(e.target.value); e.target.value = F.fee ? dots(F.fee) : ''; prevPL(); }
+});
+/* bunga yang sudah dan akan dibayar */
+const bungaPl = p => { if (p.k === 'Utang awal') return [0, 0]; const cs = pCic(p.id), all = Math.max(0, cs.reduce((s, c) => s + c.n, 0) - p.n), sisa = Math.min(all, cs.filter(c => !c.paid).length * (+p.fee || 0)); return [all - sisa, sisa]; };
+
 $('#amt').addEventListener('input', e => { const n = num(e.target.value); e.target.value = n ? 'Rp' + dots(n) : ''; prevPL(); });
 
 $('#fsave').addEventListener('click', () => {
@@ -1158,7 +1209,8 @@ $('#fsave').addEventListener('click', () => {
     if (w === w2) { say('Dompet asal dan tujuan sama.'); $('#fw2').focus(); return; }
     nx = {id, t:'transfer', d, n, w, w2, ket, at};
   } else {
-    const p = $('#fp').value, tenor = +$('#ft').value, fee = num($('#ff').value), plid = oldPl ? oldPl.id : uid();
+    const p = $('#fp').value, tenor = +$('#ft').value, fee = feeNow(), plid = oldPl ? oldPl.id : uid();
+    if (F.bOn && !fee) { say('Isi bunganya, atau pilih Tanpa bunga.'); $('#fr').focus(); return; }
     const r = planCic({plid, p, d, n, tenor, fee, first: plFirst()}, oldPl, oldPl ? pCic(plid) : []);
     if (r.err) { say(r.err); return; }
     pl = {id:plid, p, d, n, k:F.k, tenor, fee}; cics = r.cics; nx = {id, t:'paylater', d, n, k:F.k, pl:p, plid, ket, at};
@@ -1271,6 +1323,8 @@ document.addEventListener('click', e => {
   if (t.dataset.edit) { editTx(t.dataset.edit); return; }
   if (t.dataset.vf !== undefined) { vF = t.dataset.vf; renderVer(); $(`[data-vf="${vF}"]`).focus(); return; }
   if (t.dataset.mx) { const k = t.dataset.mx; mxO.has(k) ? mxO.delete(k) : mxO.add(k); mxDraw(proj()); $(`[data-mx="${k}"]`).focus(); return; }
+  if (t.dataset.nol) { const m = t.dataset.m, on = t.dataset.nol === '1'; if (nolM(m) === on) return; const before = snap(); setNol([m], on); commit(on ? `Kas awal ${mLab(m, 1)} mulai dari 0` : `Kas awal ${mLab(m, 1)} memakai sisa bulan sebelumnya`, before); $(`#projMain [data-nol="${t.dataset.nol}"][data-m="${m}"]`)?.focus({preventScroll: true}); return; }
+  if (t.dataset.nolall) { const on = t.dataset.nolall === '1', before = snap(); setNol(proj().map(r => r.m), on); commit(on ? 'Kas awal semua bulan mulai dari 0' : 'Kas awal semua bulan memakai sisa bulan sebelumnya', before); $('#projMain [data-nolall]')?.focus({preventScroll: true}); return; }
   if (t.id === 'mxAll') { const all = mxSemua.every(k => mxO.has(k)); mxSemua.forEach(k => all ? mxO.delete(k) : mxO.add(k)); mxDraw(proj()); return; }
   if (t.dataset.jad) { jadDlg(t.dataset.jad); return; }
   if (t.dataset.delpl) { askDelPl(t.dataset.delpl); return; }
@@ -1426,10 +1480,12 @@ const renderPL = () => {
       <span class="pbN"><b>${esc(pName(p))}</b><small>${awal ? '' : esc(p.k) + ' · '}${dLong(p.d)}</small></span><span class="tw" style="--w:${PCT[pi(p.p)]}">${esc(p.p)}</span>
       <span class="pbV"><b>${left ? rp(left) : 'Lunas'}</b><small>dari ${rp(tot)}</small></span>
       <span class="meter"><i style="width:${tot ? sum(paid) / tot * 100 : 100}%"></i></span></summary>
-      <p class="small mute">${paid.length} dari ${cs.length} cicilan dibayar.${!awal && fee > 0 ? ` Harga ${rp(p.n)}, biaya ${rp(fee)}.` : ''}</p>
+      <p class="small mute">${paid.length} dari ${cs.length} cicilan dibayar.${!awal && fee > 0 ? ` Harga ${rp(p.n)}, bunga ${rp(fee)}${+p.fee ? ` (${pctS(p.fee / p.n * 100)}% per bulan)` : ''}.` : ''}</p>
       ${cs.map(c => cRow(c, `Cicilan ${c.ke}/${c.of}`, dLong(c.due))).join('')}
       <div class="pbA">${awal ? '' : `<button class="btn-s prim" data-edit="${pBuy(p)?.id || ''}">Ubah belanja</button>`}<button class="btn-s ${awal ? 'prim' : ''}" data-jad="${p.id}">Ubah jadwal</button><button class="btn-s danger" data-delpl="${p.id}">Hapus</button></div></details>`;
   }).join('') || `<p class="empty">${plV === 'lunas' ? 'Belum ada yang lunas.' : 'Belum ada belanja paylater. Klik <b>+ Catat</b>, pilih Paylater.'}</p>`;
+  const bg = bought.map(bungaPl), bS = bg.reduce((s, x) => s + x[0], 0), bA = bg.reduce((s, x) => s + x[1], 0), bT = bg.reduce((s, x, i) => s + (x[0] + x[1] ? bought[i].n : 0), 0);
+  $('#plB').innerHTML = bS + bA ? `<div class="kv"><span>Sudah dibayar</span><b>${rp(bS)}</b><span>Masih akan dibayar</span><b>${rp(bA)}</b><span>Total bunga</span><b>${rp(bS + bA)}</b></div><p class="small mute">Setara ${pctS((bS + bA) / bT * 100)}% dari harga belanja yang berbunga, ${rp(bT)}.</p>` : '<p class="empty">Belum ada belanja yang memakai bunga.</p>';
   $('#plD').innerHTML = $('#res').innerHTML;
   const off = offRule().filter(p => has(p.p));
   $('#plOff').hidden = !off.length;
@@ -1533,7 +1589,7 @@ const editTx = id => {
   if (x.t === 'paylater' && x.k === 'Utang awal') { jadDlg(x.plid); return; }
   if (['keluar', 'masuk', 'transfer', 'paylater'].includes(x.t)) {
     openForm(); const pl = x.t === 'paylater' && S.pl.find(p => p.id === x.plid);
-    Object.assign(F, {edit: id, t: x.t, k: x.k || '', w: x.w, w2: x.w2, rut: x.rut || '', rid: S.ren.find(r => r.txid === id)?.id || ''}, pl ? {p: pl.p, tenor: +pl.tenor, fee: +pl.fee || 0, first: mk(pCic(pl.id)[0]?.due || addM(mk(x.d), 1) + '-01')} : {});
+    Object.assign(F, {edit: id, t: x.t, k: x.k || '', w: x.w, w2: x.w2, rut: x.rut || '', rid: S.ren.find(r => r.txid === id)?.id || ''}, pl ? {p: pl.p, tenor: +pl.tenor, fee: +pl.fee || 0, ...bungaSet(pl), first: mk(pCic(pl.id)[0]?.due || addM(mk(x.d), 1) + '-01')} : {});
     $('#sheetH').textContent = 'Ubah transaksi'; $('#fsave').textContent = 'Simpan perubahan'; $('#fdel').hidden = false;
     $('#amt').value = 'Rp' + dots(x.n); $('#fd').value = x.d; $('#fk').value = x.ket || ''; drawForm(); return;
   }
@@ -1564,7 +1620,7 @@ const editTx = id => {
 };
 
 /* ---------- riwayat versi ---------- */
-const RIWAYAT = {"terbaru":"1.9","versi":[{"v":"1.9","tgl":"2026-12-28","judul":"Nama baru: Cakeu Sehat","ubah":[["ubah","Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."]]},{"v":"1.8","tgl":"2026-12-24","judul":"Siap untuk pengguna baru","ubah":[["baru","Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."],["baru","Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."],["baru","Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."],["baru","Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."]]},{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
+const RIWAYAT = {"terbaru":"1.11","versi":[{"v":"1.11","tgl":"2026-12-29","judul":"Kas awal per bulan","ubah":[["baru","Kas awal tiap bulan di Proyeksi bisa memakai sisa bulan sebelumnya atau mulai dari 0."],["baru","Tombol untuk mengubah kas awal semua bulan sekaligus."]]},{"v":"1.10","tgl":"2026-12-29","judul":"Bunga paylater","ubah":[["baru","Pilihan Tanpa bunga atau Pakai bunga saat mencatat belanja paylater. Bisa diisi persen atau rupiahnya."],["baru","Bunga awal per penyedia dan tenor bisa diatur di Atur, lengkap dengan penjelasan cara hitungnya."],["baru","Panel Bunga paylater menunjukkan bunga yang sudah dan masih akan dibayar."]]},{"v":"1.9","tgl":"2026-12-28","judul":"Nama baru: Cakeu Sehat","ubah":[["ubah","Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."]]},{"v":"1.8","tgl":"2026-12-24","judul":"Siap untuk pengguna baru","ubah":[["baru","Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."],["baru","Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."],["baru","Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."],["baru","Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."]]},{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
 const VERSI = RIWAYAT.terbaru;
 const vJ = {baru: 'Baru', ubah: 'Perubahan', perbaikan: 'Perbaikan'};
 let vF = '', vBaru = null, vCek = 'belum';
@@ -1712,6 +1768,7 @@ $('#v-atur').addEventListener('input', e => {
   if (el.dataset.sw) later('sw' + el.dataset.sw, () => S.wal[+el.dataset.sw].s = num(el.value));
   if (el.dataset.ang) later('a' + el.dataset.ang, () => S.ang[el.dataset.ang] = num(el.value));
   if (el.dataset.plp) later('p' + el.dataset.plp, () => { const p = S.plp[+el.dataset.plp]; p.due = Math.min(28, Math.max(1, num(el.value) || 1)); $('#pc' + el.dataset.plp).value = cutOf(p.n); });
+  if (el.dataset.bng) later('b' + el.dataset.bng, () => { const [i, t] = el.dataset.bng.split(':'), p = S.plp[+i].n, v = persen(el.value), o = {...S.defW._bunga}, q = {...o[p]}; if (v === bDef(p, +t)) delete q[t]; else q[t] = v; if (Object.keys(q).length) o[p] = q; else delete o[p]; S.defW._bunga = o; });
   if (el.dataset.cut) later('c' + el.dataset.cut, () => { const p = S.plp[+el.dataset.cut].n, v = Math.min(31, num(el.value)), o = {...S.defW._cut}; if (v && v !== cutDef(p)) o[p] = v; else delete o[p]; S.defW._cut = o; });
   if (el.dataset.rut && (el.dataset.f === 'j' || el.dataset.f === 'k')) { const r = S.rut[+el.dataset.rut]; r[el.dataset.f] = el.value; if (el.dataset.f === 'j') r.k = ''; save(); renderSet(); renderHome(); return; }
   if (el.dataset.rut) later('r' + el.dataset.rut + el.dataset.f, () => { const r = S.rut[+el.dataset.rut]; if (el.dataset.f === 'n') r.n = el.value; else if (el.dataset.f === 'nom') r.nom = num(el.value); else r.tgl = Math.min(28, Math.max(1, num(el.value) || 1)); });
@@ -2101,6 +2158,15 @@ body.nopl .adaPl,body.nopl #resBlk,body.nopl nav.tabs [data-r=paylater],body.nop
 .awN{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.awN button{min-height:50px;padding-inline:22px;font-size:16px}
 .plpN{margin-top:6px}#plp .x{border:0;background:none;color:var(--mute);font-size:22px;justify-self:end;min-width:40px;padding:0}.npR{margin-top:12px}
 @media(max-width:600px){.awR{grid-template-columns:minmax(0,1fr) 5.2em 40px;padding-bottom:12px;border-bottom:1px dashed var(--line)}.awR label:nth-child(1){grid-area:1/1/2/3}.awR label:nth-child(2){grid-area:2/1}.awR label:nth-child(3){grid-area:2/2/3/4}.awR label:nth-child(4){grid-area:3/1/4/4}.awR .x{grid-area:1/3}.awL{grid-template-columns:minmax(0,1fr) 9.5em}.awK{grid-template-columns:minmax(0,1fr) 8em 36px}.awA{flex-wrap:wrap}.awN button{flex:1 1 100%}}
+
+.bngT{grid-column:1/-1;display:grid;gap:4px}.bngT>span{font-size:14px;color:var(--mute)}.bngT .seg{grid-template-columns:1fr 1fr!important;margin:0}.bngR[hidden]{display:none}.bngH{grid-column:1/-1;margin:0;font-weight:600}.bngH:empty{display:none}
+#plp .bngA{grid-column:1/-1;margin-top:6px}.bngG{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.bngG label{font-size:13px;color:var(--mute);display:grid;gap:2px}.bngG input{width:100%;text-align:right}
+.bngI{margin-top:12px}.bngI summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}.bngI p{margin:0 0 8px;font-size:15px}
+
+.mx .ka td{padding:8px 10px 8px 2px;vertical-align:top;text-align:right}.kaN{padding:2px 0 6px}.kaS{display:inline-grid;grid-template-columns:max-content max-content;gap:0;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:2px}
+.mx .kaS button{width:auto;min-width:32px;min-height:34px;padding:2px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14px;font-weight:600;text-align:center}.mx .kaS button[aria-pressed=true]{background:light-dark(#34405e,#7d8bb0);color:light-dark(#fff,#14181f)}
+.mx .ka td small{display:block;padding:4px 0 0}@media(max-width:699px){.mx .ka td{padding-right:6px}.mx .kaS button{padding:2px 7px;min-width:28px}}.mx .ka th button{width:auto;display:block;margin-top:6px;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--sf);color:var(--ink);font-size:13px;font-weight:600}
+.prow .nl{display:block;font-size:12px;color:var(--mute);font-weight:400}
 </style>
 </body>
 </html>
