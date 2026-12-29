@@ -1,6 +1,25 @@
-# Riwayat versi Catatan uang
+# Riwayat versi Cakeu Sehat (Catatan Keuangan Sehat)
 
-Versi terbaru: **1.7**
+Versi terbaru: **1.9**
+
+## 1.9 – Nama baru: Cakeu Sehat
+
+28 Desember 2026
+
+**Perubahan**
+
+- Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama.
+
+## 1.8 – Siap untuk pengguna baru
+
+24 Desember 2026
+
+**Baru**
+
+- Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode.
+- Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater.
+- Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai.
+- Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui.
 
 ## 1.7 – Batang mendatar dan buka semua
 

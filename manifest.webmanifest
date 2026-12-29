@@ -1,6 +1,6 @@
 {
-  "name": "Catatan uang",
-  "short_name": "Catatan uang",
+  "name": "Cakeu Sehat (Catatan Keuangan Sehat)",
+  "short_name": "Cakeu Sehat",
   "description": "Catat pengeluaran, pantau paylater, dan lihat proyeksi kas.",
   "lang": "id",
   "start_url": "./",

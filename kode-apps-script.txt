@@ -1,0 +1,282 @@
+/**
+ * Cakeu Sehat: penghubung antara spreadsheet dan aplikasi di GitHub Pages.
+ * Tempel sebagai Code.gs di Apps Script milik spreadsheet, lalu:
+ *   1. Muat ulang spreadsheet, menu Cakeu Sehat > Kunci aplikasi.
+ *   2. Terapkan > Deployment baru > Aplikasi web. Jalankan sebagai: Saya. Akses: Siapa saja.
+ * Setiap permintaan tanpa kunci yang benar ditolak. Kunci tidak ditulis di kode ini.
+ */
+
+var VERSI_KODE = 2;
+
+// Tabel berbaris (punya kolom id). [judul kolom, kunci di aplikasi, tipe]
+var TABLES = {
+  tx:  { name: 'Transaksi', sort: true, cols: [
+    ['id', 'id'], ['tanggal', 'd'], ['jenis', 't'], ['nominal', 'n', 'num'], ['kategori', 'k'],
+    ['dompet', 'w'], ['dompet_tujuan', 'w2'], ['paylater', 'pl'], ['paylater_id', 'plid'],
+    ['cicilan_id', 'cid'], ['keterangan', 'ket'], ['dibuat', 'at', 'ts'], ['dari_sisihan', 'res', 'num'], ['rutin_id', 'rut'], ['kategori_beban', 'kb']] },
+  pl:  { name: 'Paylater', cols: [
+    ['id', 'id'], ['penyedia', 'p'], ['tanggal', 'd'], ['total', 'n', 'num'], ['kategori', 'k'],
+    ['tenor', 'tenor', 'num'], ['biaya_per_bulan', 'fee', 'num']] },
+  cic: { name: 'Cicilan', cols: [
+    ['id', 'id'], ['paylater_id', 'plid'], ['penyedia', 'p'], ['cicilan_ke', 'ke', 'num'], ['dari', 'of', 'num'],
+    ['jatuh_tempo', 'due'], ['nominal', 'n', 'num'], ['lunas', 'paid', 'bool'], ['transaksi_id', 'txid']] },
+  ren: { name: 'Rencana', cols: [
+    ['id', 'id'], ['bulan', 'm'], ['jenis', 'j'], ['keterangan', 'k'], ['nominal', 'n', 'num'], ['transaksi_id', 'txid']] },
+  rut: { name: 'Rutin', cols: [
+    ['id', 'id'], ['nama', 'n'], ['nominal', 'nom', 'num'], ['tanggal', 'tgl', 'num'], ['jenis', 'j'], ['kategori', 'k']] }
+};
+
+// Tabel pengaturan (ditulis ulang utuh setiap berubah).
+var SETTINGS = {
+  wal: { name: 'Dompet', cols: [['nama', 'n'], ['jenis', 'j'], ['saldo_awal', 's', 'num']] },
+  plp: { name: 'Penyedia Paylater', cols: [['nama', 'n'], ['jatuh_tempo', 'due', 'num']] },
+  ang: { name: 'Anggaran', cols: [['bulan', 'm'], ['kategori', 'k'], ['nominal', 'n', 'num']] },
+  cfg: { name: 'Pengaturan', cols: [['kunci', 'key'], ['nilai', 'val']] }
+};
+
+var SEED = {
+  wal: [], plp: [], ang: [], rut: [],
+  cfg: [['penyangga', '0'], ['dompet_default', '{}'], ['sisihan_per_bulan', '{}']]
+};
+
+// Dipakai selama daftar kategori belum pernah diubah dari aplikasi.
+var KATEGORI = {
+  keluar: ['Makan', 'Jajan', 'Belanja Kebutuhan', 'Transportasi', 'Listrik', 'Internet', 'Kesehatan', 'Pendidikan', 'Hiburan', 'Sedekah', 'Pengeluaran Lainnya'],
+  masuk: ['Gaji', 'Uang Saku', 'Usaha', 'Hadiah', 'Pemasukan Lainnya'],
+  tabung: ['Dana Darurat', 'Nabung']
+};
+
+/* ---------------- akses dari aplikasi ---------------- */
+
+// Sengaja tidak menampilkan data apa pun: alamat ini bisa dibuka siapa saja.
+function doGet() {
+  return ContentService.createTextOutput('Cakeu Sehat aktif. Buka lewat aplikasinya.');
+}
+
+function doPost(e) {
+  var out;
+  try {
+    var q = JSON.parse(e.postData.contents), key = PropertiesService.getScriptProperties().getProperty('KUNCI');
+    if (!key) out = { ok: false, code: 'server', error: 'Kunci belum dibuat. Di spreadsheet: menu Cakeu Sehat > Kunci aplikasi.' };
+    else if (typeof q.key !== 'string' || q.key !== key) out = { ok: false, code: 'kunci', error: 'Kunci salah.' };
+    else if (q.fn === 'getState') out = { ok: true, data: locked_(getState_) };
+    else if (q.fn === 'apply') out = { ok: true, data: locked_(function () { return apply_(q.payload || {}); }) };
+    else out = { ok: false, code: 'server', error: 'Perintah tidak dikenal.' };
+  } catch (err) {
+    console.error(err);
+    out = { ok: false, code: 'server', error: 'Spreadsheet sedang sibuk atau terjadi kesalahan. Coba lagi.' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function locked_(f) {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try { return f(); } finally { lock.releaseLock(); }
+}
+
+/* ---------------- menu dan kunci ---------------- */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Cakeu Sehat')
+    .addItem('Kunci aplikasi', 'lihatKunci')
+    .addItem('Ganti kunci (putuskan semua perangkat)', 'gantiKunci')
+    .addItem('Siapkan tab', 'setup')
+    .addToUi();
+}
+
+function buatKunci_() {
+  var k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 48);
+  PropertiesService.getScriptProperties().setProperty('KUNCI', k);
+  return k;
+}
+
+function lihatKunci() {
+  var k = PropertiesService.getScriptProperties().getProperty('KUNCI') || buatKunci_();
+  var html = '<div style="font:14px/1.5 sans-serif"><p>Salin kunci ini ke aplikasi. Siapa pun yang punya kunci dan alamat aplikasinya bisa membaca dan mengubah catatanmu, jadi jangan dibagikan.</p>' +
+    '<input readonly onclick="this.select()" style="width:100%;font:14px monospace;padding:8px;box-sizing:border-box" value="' + k + '"></div>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(460).setHeight(170), 'Kunci aplikasi');
+}
+
+function gantiKunci() {
+  var ui = SpreadsheetApp.getUi();
+  if (ui.alert('Ganti kunci?', 'Semua perangkat yang tersambung harus diisi kunci baru.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  buatKunci_();
+  lihatKunci();
+}
+
+/* ---------------- setup ---------------- */
+
+function setup() {
+  var ss = SpreadsheetApp.getActive();
+  var all = [];
+  Object.keys(TABLES).forEach(function (k) { all.push(TABLES[k]); });
+  Object.keys(SETTINGS).forEach(function (k) { all.push(SETTINGS[k]); });
+  all.forEach(function (def) {
+    var sh = ss.getSheetByName(def.name) || ss.insertSheet(def.name);
+    var n = def.cols.length;
+    sh.getRange(1, 1, 1, n).setValues([def.cols.map(function (c) { return c[0]; })]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    def.cols.forEach(function (c, i) {
+      var col = sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1);
+      col.setNumberFormat(fmt_(c));
+    });
+  });
+  var props = PropertiesService.getDocumentProperties();
+  var fresh = !props.getProperty('seeded') && !props.getProperty('setup_v1') && !props.getProperty('setup_v2') && !props.getProperty('setup_v3') && !props.getProperty('setup_v4');
+  if (fresh) {
+    seed_(ss, SETTINGS.wal, SEED.wal);
+    seed_(ss, SETTINGS.plp, SEED.plp);
+    seed_(ss, SETTINGS.ang, SEED.ang);
+    seed_(ss, SETTINGS.cfg, SEED.cfg);
+    seed_(ss, TABLES.rut, SEED.rut);
+  }
+  props.setProperty('seeded', 'ok');
+  // Buang lembar kosong bawaan (Sheet1 / Lembar1) jika ada.
+  ss.getSheets().forEach(function (sh) {
+    var nm = sh.getName();
+    if (/^(Sheet|Lembar|Sheet)\s?1$/.test(nm) && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
+  PropertiesService.getDocumentProperties().setProperty('setup_v4', 'ok');
+}
+
+function ensureSetup_() {
+  if (PropertiesService.getDocumentProperties().getProperty('setup_v4') !== 'ok') setup();
+}
+
+function seed_(ss, def, rows) {
+  var sh = ss.getSheetByName(def.name);
+  if (sh.getLastRow() > 1 || !rows.length) return;
+  sh.getRange(2, 1, rows.length, def.cols.length).setValues(rows);
+}
+
+/* ---------------- baca ---------------- */
+
+function readTable_(ss, def) {
+  var sh = ss.getSheetByName(def.name), last = sh.getLastRow();
+  if (last < 2) return [];
+  var tz = ss.getSpreadsheetTimeZone();
+  return sh.getRange(2, 1, last - 1, def.cols.length).getValues()
+    .filter(function (r) { return r.join('') !== ''; })
+    .map(function (r) {
+      var o = {};
+      def.cols.forEach(function (c, i) {
+        var v = r[i], t = c[2];
+        if (v === '' || v === null) return;
+        if (t === 'num') v = Number(v) || 0;
+        else if (t === 'ts') v = v instanceof Date ? v.getTime() : Number(v) || 0;
+        else if (t === 'bool') v = v === true || String(v).toUpperCase() === 'TRUE';
+        else if (v instanceof Date) v = Utilities.formatDate(v, tz, c[1] === 'm' ? 'yyyy-MM' : 'yyyy-MM-dd');
+        else v = String(v);
+        o[c[1]] = v;
+      });
+      return o;
+    });
+}
+
+function getState_() {
+  ensureSetup_();
+  var ss = SpreadsheetApp.getActive(), S = { v: 1, gs: VERSI_KODE };
+  Object.keys(TABLES).forEach(function (k) { S[k] = readTable_(ss, TABLES[k]); });
+  S.wal = readTable_(ss, SETTINGS.wal).map(function (w) { return { n: w.n, j: w.j || 'kas', s: w.s || 0 }; });
+  S.plp = readTable_(ss, SETTINGS.plp).map(function (p) { return { n: p.n, due: p.due || 5 }; });
+  S.ang = {}; S.angM = {};
+  readTable_(ss, SETTINGS.ang).forEach(function (a) {
+    if (!a.k) return;
+    if (!a.m || a.m === 'semua') S.ang[a.k] = a.n || 0;
+    else { S.angM[a.m] = S.angM[a.m] || {}; S.angM[a.m][a.k] = a.n || 0; }
+  });
+  var cfg = {};
+  readTable_(ss, SETTINGS.cfg).forEach(function (c) { cfg[c.key] = c.val; });
+  S.buf = Number(cfg.penyangga) || 0;
+  try { S.defW = JSON.parse(cfg.dompet_default || '{}'); } catch (e) { S.defW = {}; }
+  try { S.sisM = JSON.parse(cfg.sisihan_per_bulan || '{}'); } catch (e) { S.sisM = {}; }
+  try { S.cats = cfg.kategori ? JSON.parse(cfg.kategori) : KATEGORI; } catch (e) { S.cats = KATEGORI; }
+  S.sDate = cfg.tanggal_saldo_awal || '';
+  S.url = ss.getUrl();
+  return S;
+}
+
+/* ---------------- tulis ---------------- */
+
+function toRow_(def, o) {
+  return def.cols.map(function (c) {
+    var v = o[c[1]];
+    if (v === undefined || v === null) return '';
+    if (c[2] === 'ts') return v ? new Date(v) : '';
+    if (c[2] === 'bool') return !!v;
+    return v;
+  });
+}
+
+function fmt_(c) { return c[2] === 'num' ? '#,##0' : c[2] === 'ts' ? 'yyyy-mm-dd hh:mm' : c[2] === 'bool' ? 'General' : '@'; }
+
+function writeAll_(sh, def, rows) {
+  var n = def.cols.length, last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, n).clearContent();
+  if (!rows.length) return;
+  var f = def.cols.map(fmt_), rg = sh.getRange(2, 1, rows.length, n);
+  rg.setNumberFormats(rows.map(function () { return f; }));
+  rg.setValues(rows);
+}
+
+function applyTable_(ss, def, up, del) {
+  var sh = ss.getSheetByName(def.name), n = def.cols.length, last = sh.getLastRow();
+  var rows = last > 1 ? sh.getRange(2, 1, last - 1, n).getValues() : [];
+  var dels = {};
+  (del || []).forEach(function (id) { dels[id] = true; });
+  rows = rows.filter(function (r) { return r.join('') !== '' && !dels[String(r[0])]; });
+  var idx = {};
+  rows.forEach(function (r, i) { idx[String(r[0])] = i; });
+  (up || []).forEach(function (o) {
+    var row = toRow_(def, o);
+    if (idx.hasOwnProperty(o.id)) rows[idx[o.id]] = row;
+    else { idx[o.id] = rows.length; rows.push(row); }
+  });
+  if (def.sort) {
+    var tz = ss.getSpreadsheetTimeZone(), ai = def.cols.map(function (c) { return c[1]; }).indexOf('at');
+    var key = function (r) {
+      var d = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]);
+      var t = r[ai] instanceof Date ? r[ai].getTime() : Number(r[ai]) || 0;
+      return [d, t];
+    };
+    rows.sort(function (a, b) { var A = key(a), B = key(b); return A[0] < B[0] ? -1 : A[0] > B[0] ? 1 : A[1] - B[1]; });
+  }
+  writeAll_(sh, def, rows);
+}
+
+function saveSettings_(ss, s) {
+  if (s.wal) writeAll_(ss.getSheetByName(SETTINGS.wal.name), SETTINGS.wal, s.wal.map(function (w) { return [w.n, w.j, Number(w.s) || 0]; }));
+  if (s.plp) writeAll_(ss.getSheetByName(SETTINGS.plp.name), SETTINGS.plp, s.plp.map(function (p) { return [p.n, Number(p.due) || 5]; }));
+  if (s.ang || s.angM) {
+    var rows = Object.keys(s.ang || {}).map(function (k) { return ['semua', k, Number(s.ang[k]) || 0]; });
+    Object.keys(s.angM || {}).sort().forEach(function (m) {
+      Object.keys(s.angM[m]).forEach(function (k) { rows.push([m, k, Number(s.angM[m][k]) || 0]); });
+    });
+    writeAll_(ss.getSheetByName(SETTINGS.ang.name), SETTINGS.ang, rows);
+  }
+  var upd = {};
+  if (s.hasOwnProperty('buf')) upd.penyangga = String(Number(s.buf) || 0);
+  if (s.hasOwnProperty('defW')) upd.dompet_default = JSON.stringify(s.defW || {});
+  if (s.hasOwnProperty('sisM')) upd.sisihan_per_bulan = JSON.stringify(s.sisM || {});
+  if (s.hasOwnProperty('cats')) upd.kategori = JSON.stringify(s.cats || {});
+  if (s.hasOwnProperty('sDate')) upd.tanggal_saldo_awal = s.sDate || '';
+  if (Object.keys(upd).length) {
+    var cur = {}, order = [];
+    readTable_(ss, SETTINGS.cfg).forEach(function (c) { if (c.key) { cur[c.key] = c.val || ''; order.push(c.key); } });
+    Object.keys(upd).forEach(function (k) { if (!cur.hasOwnProperty(k)) order.push(k); cur[k] = upd[k]; });
+    writeAll_(ss.getSheetByName(SETTINGS.cfg.name), SETTINGS.cfg, order.map(function (k) { return [k, cur[k]]; }));
+  }
+}
+
+/** Menerima perubahan dari aplikasi: { ops: [{t, up, del}], settings: {...} | null } */
+function apply_(payload) {
+  ensureSetup_();
+  var ss = SpreadsheetApp.getActive();
+  (payload.ops || []).forEach(function (o) {
+    if (TABLES.hasOwnProperty(o.t)) applyTable_(ss, TABLES[o.t], o.up, o.del);
+  });
+  if (payload.settings) saveSettings_(ss, payload.settings);
+  SpreadsheetApp.flush();
+  return true;
+}

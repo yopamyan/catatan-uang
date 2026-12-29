@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catatan uang</title>
+<title>Cakeu Sehat</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -51,7 +51,7 @@ nav.tabs button[aria-current]{color:var(--teal);box-shadow:inset 0 3px 0 var(--t
 @media(min-width:900px){body{padding-bottom:40px}nav.tabs{position:static;display:flex;background:none;border:0;gap:4px}nav.tabs button{width:auto;min-height:40px;padding:0 14px;border-radius:99px}nav.tabs button[aria-current]{box-shadow:none;background:var(--sf)}.top .m{margin-left:0}}
 </style>
 <div class="topw"><header class="wrap top">
-  <div class="brand"><h1>Catatan uang</h1>
+  <div class="brand"><h1>Cakeu Sehat</h1>
   <span class="m mute small"><span id="tmonth"></span><span class="sep"> · </span><span id="sync">Memuat…</span></span></div>
   <nav class="tabs" id="nav">
     <button data-r="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><button data-r="proyeksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Proyeksi</span></button><button data-r="paylater"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Paylater</span></button><button data-r="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Laporan</span></button><button data-r="atur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Atur</span></button>
@@ -83,18 +83,45 @@ nav.tabs button[aria-current]{color:var(--teal);box-shadow:inset 0 3px 0 var(--t
 .btn-s{min-height:36px;padding:4px 12px;font-size:14px;font-weight:600}
 .blk{margin-bottom:28px}
 </style>
+<section id="awal" hidden>
+  <div class="band" style="--b:#0d7680"><div class="wrap"><h2>Siapkan catatanmu</h2><p id="awStep"></p></div><div class="awP"><i id="awBar"></i></div></div>
+  <form class="wrap awF" autocomplete="off" novalidate>
+    <h3 id="awH" tabindex="-1"></h3>
+    <div id="awB"></div>
+    <p class="neg" id="awMsg" role="alert"></p>
+    <div class="awN"><button type="submit" class="prim" id="awNext">Lanjut</button><button type="button" class="btn-s" id="awPl" hidden>Simpan, lalu isi tagihan paylater</button><button type="button" class="btn-s" id="awBack" hidden>Kembali</button></div>
+  </form>
+</section>
 <section class="wrap" id="sambung" hidden>
+  <p class="nmP"><b>Catatan Keuangan Sehat</b></p>
   <h2 class="dh">Sambungkan ke spreadsheet</h2>
   <p class="mute" id="cnNote">Cukup sekali di tiap perangkat. Alamat dan kunci disimpan di perangkat ini saja.</p>
+  <details class="blk panduB" id="pandu"><summary>Pengguna baru? Buat spreadsheet-mu dulu</summary>
+    <p>Kerjakan di laptop, cukup sekali. Catatanmu tersimpan di spreadsheet milikmu sendiri.</p>
+    <ol>
+      <li>Buka <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> dengan akun Google-mu, lalu beri nama, misalnya Cakeu Sehat.</li>
+      <li>Klik <b>Ekstensi &gt; Apps Script</b> (Extensions). Hapus semua isinya, tempel kode ini, lalu tekan Ctrl+S.
+        <button type="button" class="btn-s prim" data-salin>Salin kode</button></li>
+      <li>Kembali ke tab spreadsheet, tekan F5, dan tunggu menu <b>Cakeu Sehat</b> muncul di sebelah Bantuan (Help). Klik <b>Cakeu Sehat &gt; Kunci aplikasi</b> dan setujui izinnya. Lalu klik menu itu sekali lagi, dan salin kuncinya ke kolom di bawah.
+        <small>Kalau muncul "Google belum memverifikasi aplikasi ini", klik <b>Lanjutan</b> (Advanced), lalu <b>Buka … (tidak aman)</b>. Peringatan itu muncul karena kodenya kamu pasang sendiri di akunmu.</small></li>
+      <li>Kembali ke tab Apps Script, klik <b>Terapkan &gt; Deployment baru</b> (Deploy &gt; New deployment). Klik ikon roda gigi, pilih <b>Aplikasi web</b> (Web app), lalu atur:
+        <small>Jalankan sebagai: <b>Saya</b> (Me)<br>Yang memiliki akses: <b>Siapa saja</b> (Anyone)</small>
+        Klik <b>Terapkan</b>, lalu salin alamat yang berakhiran <b>/exec</b> ke kolom di bawah.
+        <small>"Siapa saja" hanya membuat alamatnya bisa dihubungi aplikasi. Tanpa kuncimu, permintaannya ditolak.</small></li>
+      <li>Klik <b>Sambungkan</b>. Setelah itu kamu dipandu mengisi dompet dan anggaran.</li>
+    </ol>
+    <p><b>Jangan bagikan kunci dan alamat itu.</b> Siapa pun yang punya keduanya bisa membaca dan mengubah catatanmu.</p>
+  </details>
   <form id="cnForm">
     <label class="f1">Alamat aplikasi web (berakhiran /exec)<input id="cnUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <label class="f1">Kunci aplikasi<input id="cnKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dari menu Catatan uang di spreadsheet"></label>
+    <label class="f1">Kunci aplikasi<input id="cnKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dari menu Kunci aplikasi di spreadsheet"></label>
     <button class="prim save" id="cnGo" type="submit">Sambungkan</button>
     <button class="btn-s" id="cnBack" type="button" hidden>Batal</button>
     <p id="cnMsg" role="status"></p>
   </form>
 </section>
 <main>
+<div class="gsL" id="gsL" hidden><div class="wrap"><span>Kode Apps Script di spreadsheet-mu perlu diperbarui supaya semua fitur berfungsi.</span><button class="btn-s" id="gsB">Lihat langkahnya</button></div></div>
 <section class="view" id="v-beranda">
   <div class="hero"><div class="wrap">
     <div class="hl"><div class="lab">Sisa uang bebas bulan ini</div>
@@ -109,7 +136,7 @@ nav.tabs button[aria-current]{color:var(--teal);box-shadow:inset 0 3px 0 var(--t
       <div class="colR">
         <div class="blk sg s-ingat" id="lateBlk" style="display:none"><h2>Belum dicatat</h2><ul class="list" id="late"></ul></div>
         <div class="blk sg s-paylater" id="resBlk"><h2>Dana paylater</h2><div id="res"></div></div>
-        <div class="blk sg s-paylater"><h2>Tagihan paylater terdekat</h2><ul class="list" id="bills"></ul><button class="btn-s" data-goto="" style="margin-top:8px">Lihat semua paylater</button></div>
+        <div class="blk sg s-paylater adaPl"><h2>Tagihan paylater terdekat</h2><ul class="list" id="bills"></ul><button class="btn-s" data-goto="" style="margin-top:8px">Lihat semua paylater</button></div>
         <div class="blk sg s-proyeksi side"><h2>Proyeksi 6 bulan</h2><div id="projSide"></div></div>
       </div>
       <div class="blk sg s-netral txb"><div class="txh"><button id="txPrev" aria-label="Bulan sebelumnya">‹</button><h2 id="txh"></h2><button id="txNext" aria-label="Bulan berikutnya">›</button></div>
@@ -241,7 +268,7 @@ tr.sum td{font-weight:800}
       <div class="blk"><h2>Tampilan</h2><div class="seg" style="grid-template-columns:repeat(3,1fr);max-width:360px"><button data-theme-opt="auto">Otomatis</button><button data-theme-opt="light">Terang</button><button data-theme-opt="dark">Gelap</button></div><p class="small mute">Otomatis mengikuti pengaturan perangkat. Pilihan disimpan di perangkat ini saja.</p></div>
       <div class="blk"><h2>Batas aman kas</h2><div class="kv"><span>Penyangga minimal tiap bulan</span><input id="buf" inputmode="numeric"></div>
         <p class="small mute">Kas akhir di bawah angka ini ditandai waspada, di bawah nol ditandai defisit.</p></div>
-      <div class="blk"><h2>Dana paylater</h2><p class="small mute">Berapa yang disisihkan untuk tagihan bulan depan diatur per bulan. Ketuk "Rencana sisihan" di kartu Dana paylater di Beranda, atau di rincian bulan pada Proyeksi.</p></div>
+      <div class="blk adaPl"><h2>Dana paylater</h2><p class="small mute">Berapa yang disisihkan untuk tagihan bulan depan diatur per bulan. Ketuk "Rencana sisihan" di kartu Dana paylater di Beranda, atau di rincian bulan pada Proyeksi.</p></div>
       <div class="blk"><h2>Dompet</h2>
         <div class="kv" style="margin-bottom:12px"><span>Saldo awal per tanggal</span><input type="date" id="sDate"></div>
         <div id="sw"></div>
@@ -249,14 +276,15 @@ tr.sum td{font-weight:800}
         <p class="small mute">Isi saldo asli tiap dompet pada tanggal di atas. Transaksi sebelum tanggal itu dianggap sudah termasuk saldo awal. Nama dompet bisa diganti langsung; dompet yang sudah dipakai transaksi tidak bisa dihapus.</p></div>
       <div class="blk"><h2>Transaksi rutin</h2><div id="rut"></div><button id="addRut" class="btn-s">Tambah transaksi rutin</button>
         <p class="small mute">Pemasukan tetap (sangu) atau pengeluaran tetap (langganan) tiap bulan. Dihitung di proyeksi sampai kamu mencatatnya.</p></div>
-      <div class="blk"><h2>Tagihan paylater yang sudah berjalan</h2>
+      <div class="blk adaPl"><h2>Tagihan paylater yang sudah berjalan</h2>
         <p class="small mute" style="margin-top:-4px">Untuk tagihan dari sebelum memakai aplikasi ini. Salin per bulan dari daftar tagihan di aplikasi paylater-nya. Tidak dihitung sebagai beban bulan ini, hanya sebagai cicilan yang harus dibayar.</p>
         <label class="f1" style="max-width:16em">Penyedia<select id="obP"></select></label>
         <div class="small mute" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.5em;gap:8px;margin:12px 0 4px"><span>Bulan jatuh tempo</span><span>Nominal tagihan</span><span></span></div>
         <div id="obRows"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px"><button class="btn-s" id="obAdd">+ Bulan berikutnya</button><button class="btn-s prim" id="obSave">Simpan tagihan</button></div>
         <p class="small" id="obMsg"></p></div>
-      <div class="blk"><h2>Siklus tagihan paylater</h2><div class="kv" id="plp"></div>
+      <div class="blk"><h2>Penyedia dan siklus paylater</h2><div class="kv" id="plp"></div>
+        <div class="addrow npR"><input id="npN" placeholder="Paylater baru" aria-label="Nama paylater baru" maxlength="24"><input id="npD" inputmode="numeric" maxlength="2" placeholder="Jatuh tempo" aria-label="Tanggal jatuh tempo"><button class="btn-s" id="npAdd">Tambah</button></div><p class="small neg" id="npMsg" role="alert"></p>
         <p class="small mute">Samakan tanggal jatuh tempo dengan yang tertulis di aplikasi paylater-mu. SPayLater mencetak tagihan 10 hari sebelum jatuh tempo dan memuat pesanan yang sudah selesai. GoPayLater menagih belanja tanggal 1 sampai 14 di tanggal 1 bulan berikutnya, dan belanja tanggal 15 ke atas sebulan setelahnya. Perubahan di sini berlaku untuk belanja baru.</p></div>
     </div>
     <div>
@@ -289,7 +317,7 @@ tr.sum td{font-weight:800}
     </div>
   </div>
 </section>
-<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.7 · Riwayat versi</button></div>
+<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.9 · Riwayat versi</button></div>
 </main>
 
 <style>
@@ -778,7 +806,7 @@ const txAmt = t => {
   return `<span class="a neg">−${rp(Math.abs(t.n))}</span>`;
 };
 
-const WC = {Mandiri:'#0b4a8f', Jago:'#a85200', Seabank:'#c03a0b', Shopeepay:'#b3261e', Gopay:'#00708a', Bibit:'#1e7a34', Tunai:'#4b5563'};
+const WC = {BCA:'#1a4fa0', BRI:'#0a5c9e', BNI:'#b4530a', BSI:'#0b7a6f', OVO:'#4c2a86', DANA:'#1769c2', Mandiri:'#0b4a8f', Jago:'#a85200', Seabank:'#c03a0b', Shopeepay:'#b3261e', Gopay:'#00708a', Bibit:'#1e7a34', Tunai:'#4b5563'};
 const walCol = n => WC[n] || PAL[[...n].reduce((s, c) => s + c.charCodeAt(0), 0) % PAL.length];
 const HR = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const TXF = [['semua', 'Semua', 'var(--netral)'], ['masuk', 'Masuk', 'var(--masuk)'], ['keluar', 'Keluar', 'var(--keluar)'], ['tabung', 'Tabungan', 'var(--tabung)'], ['paylater', 'Paylater', 'var(--paylater)'], ['lain', 'Lainnya', 'var(--mute)']];
@@ -791,7 +819,7 @@ const renderTx = () => {
   const inM = S.tx.filter(t => mk(t.d) === txM), sum = f => inM.filter(f).reduce((s, t) => s + t.n, 0);
   const cash = t => t.t === 'bayar' ? t.n - (+t.res || 0) : t.n;
   const out = inM.filter(t => (t.t === 'keluar' && !isTab(t.k)) || t.t === 'bayar').reduce((s, t) => s + cash(t), 0);
-  $('#txSum').innerHTML = [['Masuk', sum(t => t.t === 'masuk'), '--masuk'], ['Keluar', out, '--keluar'], ['Ditabung', sum(t => t.t === 'keluar' && isTab(t.k)), '--tabung'], ['Untuk paylater', sum(t => t.t === 'sisih'), '--paylater']]
+  $('#txSum').innerHTML = [['Masuk', sum(t => t.t === 'masuk'), '--masuk'], ['Keluar', out, '--keluar'], ['Ditabung', sum(t => t.t === 'keluar' && isTab(t.k)), '--tabung'], ['Untuk paylater', sum(t => t.t === 'sisih'), '--paylater']].slice(0, S.plp.length || S.pl.length ? 4 : 3)
     .map(([l, v, c]) => `<div style="--c:var(${c})"><span>${l}</span><b>${rp(v)}</b></div>`).join('');
   $('#txF').innerHTML = TXF.filter(([k]) => k === 'semua' || k === txK || inM.some(t => txG(t) === k)).map(([k, l, c]) => `<button data-tf="${k}" aria-pressed="${k === txK}" style="--c:${c}">${l}</button>`).join('');
   const days = {};
@@ -867,6 +895,7 @@ const mxHTML = P => {
     {k: 'cic', c: 'paylater', t: 'Cicilan paylater', s: -1, v: P.map(r => r.cic), rows: v => sisa(beli, v, 'Dibayar dari dana paylater')},
     {k: 'sis', c: 'paylater', t: 'Disisihkan untuk paylater', s: -1, v: P.map(r => r.sis), attr: i => `data-esis="${ms[i]}"`}
   ];
+  if (!S.plp.length && !S.pl.length) g.splice(3, 2);
   const beda = v => i => { if (!i) return ''; const d = v[i] - v[i - 1]; return `<small>${d ? (d > 0 ? 'naik ' : 'turun ') + dots(Math.abs(d)) : 'tetap'}</small>`; };
   const td = (i, inner, cls = '', attr = '') => `<td class="${i || !at0 ? '' : 'kini '}${cls}">${attr ? `<button ${attr}>${inner}</button>` : `<span>${inner}</span>`}</td>`;
   const A = P.map(r => r.akhir), hi = Math.max(0, ...A), lo = Math.min(0, ...A), H = hi - lo || 1, min = A.indexOf(Math.min(...A));
@@ -987,13 +1016,15 @@ const renderSet = () => {
       <label>Tanggal<input id="rt${i}" data-rut="${i}" data-f="tgl" inputmode="numeric" value="${r.tgl}"></label>
       <button class="x" data-drut="${i}" aria-label="Hapus ${esc(r.n)}" style="align-self:end">×</button></div>`; }).join('');
   drawOB();
-  $('#plp').innerHTML = S.plp.map((p, i) => `<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}">`).join('');
+  $('#plp').innerHTML = S.plp.map((p, i) => `<b class="plpN">${esc(p.n)}</b>${S.cic.some(c => c.p === p.n) ? '<span></span>' : `<button class="x" data-dplp="${i}" aria-label="Hapus ${esc(p.n)}">×</button>`}<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}">`).join('');
 };
 
 const ROUTES = ['beranda','proyeksi','paylater','laporan','atur','versi'];
 const render = () => {
   if (!S) return;
   const r = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'beranda';
+  if (kosong()) { awBuka(); return; }
+  awTutup(); document.body.classList.toggle('nopl', !S.plp.length && !S.pl.length);
   const dari = render.r; if (dari && dari !== r) scrollTo(0, 0);
   render.r = r;
   for (const x of ROUTES) $('#v-' + x).classList.toggle('on', x === r);
@@ -1034,6 +1065,7 @@ const renChips = () => {
 };
 const drawForm = () => {
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === F.t));
+  $('#seg').lastElementChild.hidden = !S.plp.length && F.t !== 'paylater';
   let h = '';
   if (F.t === 'keluar') {
     const others = [...CAT.keluar.filter(k => !quick().includes(k)), ...CAT.tabung];
@@ -1041,7 +1073,7 @@ const drawForm = () => {
   } else if (F.t === 'masuk') {
     h = chipRow(CAT.masuk) + `<div class="g2"><label>Ke dompet<select id="fw">${walOpts(F.w || lastW(F.k))}</select></label></div>`;
   } else if (F.t === 'transfer') {
-    h = `<div class="g2"><label>Dari<select id="fw">${walOpts(F.w || 'Mandiri')}</select></label><label>Ke<select id="fw2">${walOpts(F.w2 || 'Jago')}</select></label></div>`;
+    h = `<div class="g2"><label>Dari<select id="fw">${walOpts(F.w || 'Mandiri')}</select></label><label>Ke<select id="fw2">${walOpts(F.w2 || (S.wal.some(w => w.n === 'Jago') ? 'Jago' : (kasW().find(w => w.n !== (F.w || kasW()[0].n)) || {}).n))}</select></label></div>`;
   } else {
     h = chipRow(quick()) + `<div class="g2"><label>Kategori lain<select id="fko"><option value="">pilih…</option>${CAT.keluar.filter(k => !quick().includes(k)).map(k => `<option ${F.k === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
       <label>Paylater<select id="fp">${S.plp.map(p => `<option ${p.n === F.p ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>
@@ -1056,7 +1088,7 @@ const drawForm = () => {
 /* bulan cicilan pertama: pilihan sendiri, jadwal yang sudah mulai dibayar, atau aturan platformnya */
 const plFirst = () => { const d = $('#fd').value || today(), old = F.edit && S.tx.find(x => x.id === F.edit), c = old && old.t === 'paylater' ? pCic(old.plid) : [];
   return c.some(x => x.paid) ? mk(c[0].due) : F.first || firstM($('#fp').value, d); };
-const cutNote = p => /gopay/i.test(p) ? `GoPayLater: belanja sebelum tanggal ${cutOf(p)} ditagih bulan depan, sesudahnya mundur sebulan.` : `${p}: tagihan dicetak tanggal ${cutOf(p)} dan memuat pesanan yang sudah selesai sebelum tanggal itu. Kalau pesanannya selesai belakangan, ganti pilihan di atas.`;
+const cutNote = p => /gopay/i.test(p) ? `GoPayLater: belanja sebelum tanggal ${cutOf(p)} ditagih bulan depan, sesudahnya mundur sebulan.` : !/shopee|spay/i.test(p) ? `${p}: belanja mulai tanggal ${cutOf(p)} masuk tagihan berikutnya. Kalau berbeda, ubah tanggalnya di Atur.` : `${p}: tagihan dicetak tanggal ${cutOf(p)} dan memuat pesanan yang sudah selesai sebelum tanggal itu. Kalau pesanannya selesai belakangan, ganti pilihan di atas.`;
 const prevPL = () => {
   const el = $('#fprev'); if (!el) return;
   const n = num($('#amt').value), t = +$('#ft').value, fee = num($('#ff').value), p = S.plp.find(x => x.n === $('#fp').value);
@@ -1532,7 +1564,7 @@ const editTx = id => {
 };
 
 /* ---------- riwayat versi ---------- */
-const RIWAYAT = {"terbaru":"1.7","versi":[{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
+const RIWAYAT = {"terbaru":"1.9","versi":[{"v":"1.9","tgl":"2026-12-28","judul":"Nama baru: Cakeu Sehat","ubah":[["ubah","Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."]]},{"v":"1.8","tgl":"2026-12-24","judul":"Siap untuk pengguna baru","ubah":[["baru","Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."],["baru","Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."],["baru","Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."],["baru","Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."]]},{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
 const VERSI = RIWAYAT.terbaru;
 const vJ = {baru: 'Baru', ubah: 'Perubahan', perbaikan: 'Perbaikan'};
 let vF = '', vBaru = null, vCek = 'belum';
@@ -1558,6 +1590,117 @@ const renderVer = () => {
   $('#vS').textContent = {belum: 'Belum dicek.', cek: 'Mengecek versi terbaru…', gagal: 'Tidak bisa mengecek sekarang. Coba lagi saat tersambung ke internet.', ok: ada ? `Versi ${vBaru.terbaru} sudah tersedia. Datamu tetap aman saat memuatnya.` : 'Kamu sudah memakai versi terbaru.'}[vCek];
   $('#vMuat').hidden = !ada; $('#vUlang').disabled = vCek === 'cek'; $('#verB').textContent = ada ? `Versi ${vBaru.terbaru} tersedia · Riwayat versi` : `Versi ${VERSI} · Riwayat versi`; $('#verB').classList.toggle('ada', !!ada);
 };
+
+/* ---------- pengisian awal untuk pengguna baru ---------- */
+const kosong = () => !!S && !S.wal.length && !S.tx.length && !S.pl.length;
+const AWK = 'cu-awal', AWT = ['Dompet dan saldo', 'Pemasukan dan tagihan rutin', 'Kategori dan anggaran', 'Paylater', 'Cek sekali lagi'];
+const AWW = ['Tunai', 'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'Jago', 'Seabank', 'Gopay', 'OVO', 'DANA', 'Shopeepay'], AWP = ['SPayLater', 'GoPayLater'];
+let A = null;
+const awSave = () => { try { A ? localStorage.setItem(AWK, JSON.stringify(A)) : localStorage.removeItem(AWK); } catch (e) {} };
+const awUang = (v, attr, lab) => `<input inputmode="numeric" autocomplete="off" data-uang ${attr} value="${v ? dots(v) : ''}" placeholder="Rp0" aria-label="${esc(lab)}">`;
+const awX = (attr, lab) => `<button type="button" class="x" ${attr} aria-label="Hapus ${esc(lab)}">×</button>`;
+const awTot = () => A.wal.reduce((s, w) => s + (w.n && +w.s || 0), 0);
+const awRow = j => A.rut.map((r, i) => r.j !== j ? '' : `<div class="awR"><label>Nama<input data-ar="${i}" data-f="n" value="${esc(r.n)}" placeholder="${j === 'masuk' ? 'misal Gaji' : 'misal Langganan'}"></label><label>Nominal${awUang(r.nom, `data-ar="${i}" data-f="nom"`, 'Nominal')}</label>
+  <label>Tanggal<input inputmode="numeric" maxlength="2" data-ar="${i}" data-f="tgl" value="${r.tgl || ''}" placeholder="1–28"></label><label>Kategori<select data-ar="${i}" data-f="k">${A.cats[j].map(k => `<option ${k === r.k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>${awX(`data-arx="${i}"`, r.n || 'baris ini')}</div>`).join('');
+const awIsi = [
+  () => `<p>Pilih tempat uangmu disimpan, lalu isi saldonya hari ini.</p>
+    <div class="chips">${[...AWW, ...A.wal.map(w => w.n).filter(n => !AWW.includes(n))].map(n => `<button type="button" data-aw="${esc(n)}" aria-pressed="${A.wal.some(w => w.n === n)}" style="--c:${walCol(n)}">${esc(n)}</button>`).join('')}</div>
+    <div class="awA"><input id="awN" placeholder="Nama lain" aria-label="Nama dompet lain" maxlength="24"><button type="button" class="btn-s" data-awadd="1">Tambah</button></div>
+    ${A.wal.length ? `<div class="awL">${A.wal.map((w, i) => `<label for="as${i}">${esc(w.n)}</label>${awUang(w.s, `id="as${i}" data-as="${i}"`, 'Saldo ' + w.n)}`).join('')}<b>Total</b><b id="awT">${rp(awTot())}</b></div>
+    <p class="small mute">Belanja yang sudah terjadi hari ini tidak perlu dicatat lagi, karena sudah terhitung di saldo ini.</p>` : ''}`,
+  () => `<p>Uang yang masuk dan tagihan yang keluar tiap bulan. Dipakai untuk menghitung proyeksi. Boleh dilewati.</p>
+    <h4>Pemasukan</h4>${awRow('masuk')}<button type="button" class="btn-s" data-aradd="masuk">Tambah pemasukan</button>
+    <h4>Tagihan tetap</h4>${awRow('keluar')}<button type="button" class="btn-s" data-aradd="keluar">Tambah tagihan</button>`,
+  () => `<p>Isi batas belanja per bulan untuk kategori yang ingin kamu atur. Sisanya boleh kosong.</p>
+    ${[['keluar', 'Pengeluaran'], ['tabung', 'Tabungan']].map(([g, l]) => `<h4>${l}</h4><div class="awL awK">${A.cats[g].map((k, i) => `<span>${dot(k)}${esc(k)}</span>${awUang(A.ang[k], `data-aa="${esc(k)}"`, 'Anggaran ' + k)}${awX(`data-akx="${g}:${i}"`, k)}`).join('')}</div>`).join('')}
+    <div class="awA"><input id="awC" placeholder="Kategori baru" aria-label="Nama kategori baru" maxlength="30"><select id="awG" aria-label="Kelompok"><option value="keluar">Pengeluaran</option><option value="tabung">Tabungan</option><option value="masuk">Pemasukan</option></select><button type="button" class="btn-s" data-akadd="1">Tambah</button></div>
+    ${+today().slice(8) > 1 ? `<p class="small mute">Untuk ${mLab(mk(today()))}, anggarannya otomatis dikecilkan sesuai sisa hari. Bisa diubah nanti di Proyeksi.</p>` : ''}`,
+  () => `<p>Pilih paylater yang kamu pakai. Kalau tidak pakai, langsung lanjut saja.</p>
+    <div class="chips">${[...AWP, ...A.plp.map(p => p.n).filter(n => !AWP.includes(n))].map(n => `<button type="button" data-ap="${esc(n)}" aria-pressed="${A.plp.some(p => p.n === n)}" style="--c:var(--paylater)">${esc(n)}</button>`).join('')}</div>
+    <div class="awA"><input id="awP" placeholder="Paylater lain" aria-label="Nama paylater lain" maxlength="24"><button type="button" class="btn-s" data-apadd="1">Tambah</button></div>
+    ${A.plp.length ? `<div class="awL">${A.plp.map((p, i) => `<label for="ad${i}">${esc(p.n)}, tanggal jatuh tempo</label><input id="ad${i}" inputmode="numeric" maxlength="2" data-ad="${i}" value="${p.due || ''}" placeholder="1–28">`).join('')}</div><p class="small mute">Lihat tanggal jatuh tempo di aplikasi paylater-nya. Tagihan yang sedang berjalan diisi setelah ini.</p>` : ''}`,
+  () => { const r = j => A.rut.filter(x => x.j === j && x.n && x.nom).reduce((s, x) => s + x.nom, 0), a = [...A.cats.keluar, ...A.cats.tabung].reduce((s, k) => s + (+A.ang[k] || 0), 0);
+    return `<div class="awL awZ">${[['Saldo ' + A.wal.length + ' dompet', rp(awTot())], ['Pemasukan rutin per bulan', rp(r('masuk'))], ['Tagihan tetap per bulan', rp(r('keluar'))], ['Anggaran dan tabungan per bulan', rp(a)], ['Paylater', A.plp.map(p => esc(p.n)).join(', ') || 'tidak dipakai']].map(([l, v]) => `<span>${l}</span><b>${v}</b>`).join('')}</div>
+      ${r('masuk') && a + r('keluar') > r('masuk') ? `<p class="neg">Anggaran dan tagihan tetapmu lebih besar dari pemasukan rutin, selisihnya ${rp(a + r('keluar') - r('masuk'))} per bulan.</p>` : ''}
+      <p class="small mute">Semua ini bisa diubah kapan saja di Atur.</p>`; }
+];
+const awDraw = maju => {
+  const n = AWT.length, i = A.i;
+  $('#awStep').textContent = `Langkah ${i + 1} dari ${n}`; $('#awBar').style.width = (i + 1) / n * 100 + '%'; $('#awH').textContent = AWT[i];
+  $('#awB').innerHTML = awIsi[i](); $('#awMsg').textContent = '';
+  $('#awBack').hidden = !i; $('#awNext').textContent = i < n - 1 ? 'Lanjut' : 'Simpan dan mulai';
+  $('#awPl').hidden = !(i === n - 1 && A.plp.length);
+  awSave();
+  if (maju) { scrollTo(0, 0); gerak($('#awB'), {opacity: [0, 1], translate: [`${maju * 24}px`, '0']}); $('#awH').focus({preventScroll: true}); }
+};
+const awBuka = () => {
+  if (document.body.classList.contains('awal')) return;
+  document.body.classList.add('awal'); $('#awal').hidden = false;
+  try { A = JSON.parse(localStorage.getItem(AWK)); } catch (e) {}
+  if (!A || !Array.isArray(A.wal) || !A.cats || !(A.i >= 0 && A.i < AWT.length)) A = {i: 0, wal: [], rut: [], cats: JSON.parse(JSON.stringify(S.cats)), ang: {}, plp: []};
+  awDraw();
+};
+const awTutup = () => { if (!document.body.classList.contains('awal')) return; document.body.classList.remove('awal'); $('#awal').hidden = true; A = null; awSave(); };
+const awCek = i => {
+  const tgl = v => +v >= 1 && +v <= 28;
+  if (i === 0 && !A.wal.length) return ['Pilih minimal satu dompet.'];
+  if (i === 1) { const k = A.rut.findIndex(r => (r.n.trim() || r.nom) && !(r.n.trim() && r.nom && tgl(r.tgl))); if (k >= 0) { const r = A.rut[k], f = !r.n.trim() ? 'n' : !r.nom ? 'nom' : 'tgl'; return [f === 'tgl' ? 'Isi tanggal 1 sampai 28.' : 'Lengkapi nama dan nominalnya, atau hapus barisnya.', `[data-ar="${k}"][data-f="${f}"]`]; } }
+  if (i === 2 && !A.cats.keluar.length) return ['Sisakan minimal satu kategori pengeluaran.', '#awC'];
+  if (i === 3) { const k = A.plp.findIndex(p => !tgl(p.due)); if (k >= 0) return [`Isi tanggal jatuh tempo ${A.plp[k].n}, 1 sampai 28.`, `[data-ad="${k}"]`]; }
+  return null;
+};
+const awSelesai = ke => {
+  const T = today(), m0 = mk(T), hari = +T.slice(8), akhir = +endOf(m0).slice(8), ang0 = {}, bln = {};
+  for (const k of [...A.cats.keluar, ...A.cats.tabung]) if (+A.ang[k]) { ang0[k] = +A.ang[k]; if (hari > 1) bln[k] = Math.ceil(A.ang[k] * (akhir - hari + 1) / akhir / 1000) * 1000; }
+  Object.assign(S, {wal: A.wal.map(w => ({n: w.n, j: 'kas', s: +w.s || 0})), plp: A.plp.map(p => ({n: p.n, due: +p.due})), cats: A.cats, ang: ang0, angM: Object.keys(bln).length ? {[m0]: bln} : {}, defW: {}, sisM: {}, sDate: T, buf: 0,
+    rut: A.rut.filter(r => r.n.trim() && r.nom).map(r => ({id: uid(), n: r.n.trim(), nom: r.nom, tgl: +r.tgl, j: r.j, k: r.k}))});
+  CAT = S.cats; txM = ''; awTutup(); save();
+  if (location.hash.slice(1) !== ke) location.hash = ke;
+  render(); scrollTo(0, 0);
+  if (ke === 'atur') setTimeout(() => { const d = $('#obP').closest('details'); if (d) d.open = true; $('#obP').closest('.blk').scrollIntoView({block: 'center', behavior: diam() ? 'auto' : 'smooth'}); }, 350); else percik();
+};
+const awAda = (xs, n) => xs.some(x => x.toLowerCase() === n.toLowerCase());
+$('#awal').addEventListener('input', e => {
+  const t = e.target, d = t.dataset; if (!A) return;
+  if ('uang' in d) { const n = num(t.value); t.value = n ? dots(n) : ''; }
+  if (d.as) { A.wal[+d.as].s = num(t.value); $('#awT').textContent = rp(awTot()); }
+  if (d.ar) A.rut[+d.ar][d.f] = d.f === 'nom' || d.f === 'tgl' ? num(t.value) : t.value;
+  if (d.aa) { const n = num(t.value); if (n) A.ang[d.aa] = n; else delete A.ang[d.aa]; }
+  if (d.ad) A.plp[+d.ad].due = num(t.value);
+  awSave();
+});
+$('#awal').addEventListener('submit', e => {
+  e.preventDefault(); if (!A) return;
+  const f = document.activeElement;
+  if (f && /^aw[NCP]$/.test(f.id) && f.value.trim()) { f.closest('.awA').querySelector('button').click(); return; }
+  const s = awCek(A.i);
+  if (s) { $('#awMsg').textContent = s[0]; goyang($('#awNext')); if (s[1]) $(s[1])?.focus(); return; }
+  if (A.i < AWT.length - 1) { A.i++; awDraw(1); } else awSelesai('beranda');
+});
+$('#awal').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !A) return;
+  const d = b.dataset, say = m => { $('#awMsg').textContent = m; };
+  if (b.id === 'awBack') { A.i--; awDraw(-1); return; }
+  if (b.id === 'awPl') { awSelesai('atur'); return; }
+  if (d.aw) { const i = A.wal.findIndex(w => w.n === d.aw); if (i >= 0) A.wal.splice(i, 1); else A.wal.push({n: d.aw, s: 0}); awDraw(); $(`[data-aw="${CSS.escape(d.aw)}"]`)?.focus(); return; }
+  if (d.awadd) { const n = $('#awN').value.trim(); if (!n) { $('#awN').focus(); return; } if (awAda(A.wal.map(w => w.n), n)) { say(`${n} sudah ada.`); return; } A.wal.push({n: AWW.find(x => x.toLowerCase() === n.toLowerCase()) || n, s: 0}); awDraw(); $(`#as${A.wal.length - 1}`).focus(); return; }
+  if (d.aradd) { A.rut.push({n: '', nom: 0, tgl: 1, j: d.aradd, k: A.cats[d.aradd][d.aradd === 'keluar' ? A.cats.keluar.length - 1 : 0] || ''}); awDraw(); $(`[data-ar="${A.rut.length - 1}"]`).focus(); return; }
+  if (d.arx) { A.rut.splice(+d.arx, 1); awDraw(); return; }
+  if (d.akx) { const [g, i] = d.akx.split(':'), k = A.cats[g][+i]; if (A.rut.some(r => r.k === k)) { say(`${k} dipakai di tagihan rutin.`); return; } A.cats[g].splice(+i, 1); delete A.ang[k]; awDraw(); return; }
+  if (d.akadd) { const n = $('#awC').value.trim(), g = $('#awG').value; if (!n) { $('#awC').focus(); return; } if (awAda([...A.cats.keluar, ...A.cats.masuk, ...A.cats.tabung], n)) { say(`${n} sudah ada.`); return; } A.cats[g].push(n); awDraw(); $('#awC').focus(); if (g === 'masuk') say(`${n} ditambahkan ke kategori pemasukan.`); return; }
+  if (d.ap) { const i = A.plp.findIndex(p => p.n === d.ap); if (i >= 0) A.plp.splice(i, 1); else A.plp.push({n: d.ap, due: 0}); awDraw(); return; }
+  if (d.apadd) { const n = $('#awP').value.trim(); if (!n) { $('#awP').focus(); return; } if (awAda(A.plp.map(p => p.n), n)) { say(`${n} sudah ada.`); return; } A.plp.push({n: AWP.find(x => x.toLowerCase() === n.toLowerCase()) || n, due: 0}); awDraw(); $(`#ad${A.plp.length - 1}`).focus(); return; }
+});
+
+/* ---------- penyedia paylater di Atur ---------- */
+$('#npAdd').addEventListener('click', () => {
+  const n = $('#npN').value.trim(), due = num($('#npD').value), say = m => { $('#npMsg').textContent = m; };
+  if (!n) { $('#npN').focus(); return; }
+  if (awAda(S.plp.map(p => p.n), n)) { say(`${n} sudah ada.`); return; }
+  if (!(due >= 1 && due <= 28)) { say('Isi tanggal jatuh tempo 1 sampai 28.'); $('#npD').focus(); return; }
+  const before = snap(); S.plp.push({n: AWP.find(x => x.toLowerCase() === n.toLowerCase()) || n, due}); $('#npN').value = $('#npD').value = ''; say(''); commit(`${n} ditambahkan`, before);
+});
+$('#plp').addEventListener('click', e => { const b = e.target.closest('[data-dplp]'); if (!b) return; const before = snap(), p = S.plp[+b.dataset.dplp]; S.plp.splice(+b.dataset.dplp, 1); commit(`${p.n} dihapus`, before); });
 
 /* ---------- pengaturan ---------- */
 const setTimer = {};
@@ -1630,9 +1773,20 @@ $('#wipe').addEventListener('click', () => openDlg('Hapus semua transaksi?', `<p
   const before = snap(); S.tx = []; S.pl = []; S.cic = []; S.ren = []; commit('Semua transaksi dihapus', before);
 }));
 
+/* versi kode Apps Script terendah yang masih cocok dengan tampilan ini. Naikkan hanya kalau Code.gs harus diperbarui. */
+const GSMIN = 1, gsV = () => +S.gs || 1;
+const salinKode = async b => {
+  const lama = b.dataset.t || (b.dataset.t = b.textContent);
+  try { const q = await fetch('kode-apps-script.txt', {cache: 'no-store'}), t = q.ok ? await q.text() : ''; if (!t.includes('function doPost')) throw 0; await navigator.clipboard.writeText(t); b.textContent = 'Tersalin'; }
+  catch (e) { b.textContent = 'Gagal, coba lagi'; }
+  setTimeout(() => { b.textContent = lama; }, 2500);
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-salin]'); if (b) salinKode(b); });
+$('#gsB').addEventListener('click', () => openDlg('Perbarui kode Apps Script', `<ol class="langkah"><li>Buka spreadsheet-mu, lalu <b>Ekstensi &gt; Apps Script</b>.</li><li>Hapus semua isinya, tempel kode baru, lalu tekan Ctrl+S. <button class="btn-s prim" data-salin>Salin kode</button></li><li>Klik <b>Terapkan &gt; Kelola deployment</b>, klik ikon pensil, pilih <b>Versi baru</b>, lalu <b>Terapkan</b>.</li><li>Muat ulang aplikasi ini.</li></ol><p class="small mute">Jangan membuat deployment baru, supaya alamatnya tetap sama. Catatanmu tidak berubah.</p>`, 'Tutup', () => {}));
 const wire = () => {
+  $('#gsL').hidden = gsV() >= GSMIN;
   $('#sheetLink').href = /^https:\/\/docs\.google\.com\//.test(S.url || '') ? S.url : '#';
-  $('#cnInfo').textContent = `Tersambung ke spreadsheet lewat deployment …${conn.url.split('/').slice(-2)[0].slice(-6)}.`;
+  $('#cnInfo').textContent = `Tersambung ke spreadsheet lewat deployment …${conn.url.split('/').slice(-2)[0].slice(-6)}. Versi kode Apps Script: ${gsV()}.`;
 };
 const boot = d => {
   S = d; S.angM = S.angM || {}; S.defW = S.defW || {}; S.sisM = S.sisM || {};
@@ -1653,7 +1807,7 @@ const showConn = (note, c) => {
   $('#cnMsg').textContent = ''; scrollTo(0, 0);
 };
 const hideConn = () => { document.body.classList.remove('unc'); $('#sambung').hidden = true; $('#cnKey').value = ''; };
-const why = e => e.code === 'kunci' ? 'Kunci salah. Salin ulang dari menu Catatan uang > Kunci aplikasi di spreadsheet.'
+const why = e => e.code === 'kunci' ? 'Kunci salah. Salin ulang dari menu Kunci aplikasi di spreadsheet.'
   : e.code === 'server' ? e.message
   : e.code === 'balasan' ? 'Alamat itu tidak membalas data aplikasi. Pastikan Code.gs yang baru sudah terpasang di deployment ini.'
   : !navigator.onLine ? 'Perangkat sedang offline.' : 'Tidak bisa dihubungi. Cek alamatnya, dan pastikan akses deployment-nya "Siapa saja".';
@@ -1676,7 +1830,7 @@ $('#cnForm').addEventListener('submit', async e => {
 });
 $('#cnBack').addEventListener('click', hideConn);
 $('#cnEdit').addEventListener('click', () => showConn('Ganti alamat atau kunci untuk perangkat ini.', {url: conn.url}));
-$('#cnOut').addEventListener('click', () => openDlg('Putuskan perangkat ini?', `<p>Alamat, kunci, dan salinan data dihapus dari perangkat ini. Data di spreadsheet tetap ada.</p>${dirty() ? '<p class="neg">Ada catatan yang belum terkirim ke spreadsheet. Catatan itu akan hilang.</p>' : ''}`, 'Putuskan', () => { jset(CK, null); jset(DK, null); confirmed = null; location.replace(location.pathname); }));
+$('#cnOut').addEventListener('click', () => openDlg('Putuskan perangkat ini?', `<p>Alamat, kunci, dan salinan data dihapus dari perangkat ini. Data di spreadsheet tetap ada.</p>${dirty() ? '<p class="neg">Ada catatan yang belum terkirim ke spreadsheet. Catatan itu akan hilang.</p>' : ''}`, 'Putuskan', () => { jset(CK, null); jset(DK, null); jset('cu-awal', null); confirmed = null; location.replace(location.pathname); }));
 const b64 = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 $('#cnQr').addEventListener('click', () => {
   const go = () => {
@@ -1715,6 +1869,9 @@ const byHash = () => {
     } catch (e) { showConn('Kode QR tidak terbaca. Isi alamat dan kunci secara manual.'); }
     return true;
   }
+  if (x === 'baru') {
+    history.replaceState(null, '', location.pathname); showConn(conn ? 'Perangkat ini sudah tersambung. Panduan di bawah untuk pengguna baru.' : 'Ikuti panduan di bawah, lalu isi alamat dan kuncinya.'); $('#pandu').open = true; return true;
+  }
   if (x === 'catat') { history.replaceState(null, '', location.pathname); if (confirmed) { render(); openForm(); } return false; }
   if (confirmed) render();
   return false;
@@ -1750,8 +1907,11 @@ details.sec[open]>summary::after{transform:rotate(-135deg)}
 details.sec>summary h2{margin:0}
 @media(min-width:900px){nav.tabs button svg{display:none}nav.tabs button{flex-direction:row}}
 [hidden]{display:none!important}
-body.unc .top .tbtn{margin-left:auto}body.unc main,body.unc nav.tabs,body.unc #fab,body.unc .catat,body.unc .top .m,body.unc #sync{display:none}
+body.unc .top .tbtn{margin-left:auto}body.unc main,body.unc nav.tabs,body.unc #fab,body.unc .catat,body.unc .top .m,body.unc #sync,body.unc #awal{display:none}
 #sambung{max-width:560px;padding-block:24px 40px}#sambung .dh{font-size:clamp(28px,6vw,40px);line-height:1.08}
+.nmP{font-size:15px;color:var(--mute);margin:0 0 6px}.nmP b{color:var(--teal)}
+#sambung .panduB{margin:18px 0 0;padding:0 16px}.panduB>summary{cursor:pointer;font-weight:700;padding:14px 0}.panduB ol,.langkah{padding-left:22px;margin:8px 0}.panduB li,.langkah li{margin-bottom:12px}.panduB small{display:block;color:var(--mute);font-size:14px;margin-top:4px}.panduB [data-salin],.langkah [data-salin]{display:block;margin-top:8px}.panduB a{color:var(--teal);font-weight:700}
+.gsL{background:light-dark(#ffe7a8,#4a3710);color:light-dark(#3d2a00,#ffe7a8);font-size:14px}.gsL .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:8px}.gsL button{min-height:36px;font-size:14px}
 #sambung form{display:grid;gap:14px;margin-top:20px}#sambung .save{position:static;box-shadow:none;margin:0}
 .qr{background:#fff;border-radius:12px;padding:6px;max-width:300px;margin:12px auto}.qr svg{display:block;width:100%;height:auto}
 @media(max-width:600px){
@@ -1926,6 +2086,21 @@ summary::after{transition:transform .24s}
 }
 @keyframes cekB{from{transform:scale(0)}}@keyframes cekG{from{stroke-dashoffset:15}}
 .txA{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.txA[hidden]{display:none}.txA button{min-height:36px;padding:4px 14px;border-radius:99px;font-size:14px;font-weight:600}
+
+body.awal main,body.awal nav.tabs,body.awal #fab,body.awal .catat,body.awal #toast{display:none}body.awal .top .tbtn{margin-left:auto}body.awal .top .sep{display:none}
+body.nopl .adaPl,body.nopl #resBlk,body.nopl nav.tabs [data-r=paylater],body.nopl nav.tabs [href="#paylater"]{display:none!important}
+@media(max-width:899px){body.nopl nav.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.seg:has(>[hidden]){grid-template-columns:repeat(3,1fr)}.seg>[hidden]{display:none}
+#awal .band{margin-bottom:20px}.awP{height:5px;background:rgba(255,255,255,.25)}.awP i{display:block;height:100%;background:#fff;transition:width .35s}
+.awF{max-width:680px;padding-bottom:40px}.awF h3{font-size:24px;font-weight:800;outline:0}.awF h4{font-size:16px;margin:20px 0 8px}#awB>p{margin:8px 0 12px}#awMsg{min-height:1.5em;margin:12px 0 4px}#awMsg:empty{min-height:0}
+.awL{display:grid;grid-template-columns:minmax(0,1fr) 11em;gap:8px 12px;align-items:center;margin-top:14px}.awL input{text-align:right}.awL>b:last-child,.awZ>b{text-align:right}.awK{grid-template-columns:minmax(0,1fr) 9.5em 40px;margin-top:0}
+.awZ>*{padding:8px 0;border-bottom:1px solid var(--line);align-self:stretch}.awZ{gap:0 12px}
+.awA{display:flex;gap:8px;margin-top:10px}.awA input{flex:1 1 8em}.awA select{flex:0 1 9em}.awA button{flex:none;min-height:44px}
+.awR{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) 5.2em minmax(0,1.2fr) 40px;gap:8px;align-items:end;margin-bottom:10px}.awR label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+#awal .x{border:0;background:none;color:var(--mute);font-size:22px;min-width:40px;padding:0}
+.awN{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.awN button{min-height:50px;padding-inline:22px;font-size:16px}
+.plpN{margin-top:6px}#plp .x{border:0;background:none;color:var(--mute);font-size:22px;justify-self:end;min-width:40px;padding:0}.npR{margin-top:12px}
+@media(max-width:600px){.awR{grid-template-columns:minmax(0,1fr) 5.2em 40px;padding-bottom:12px;border-bottom:1px dashed var(--line)}.awR label:nth-child(1){grid-area:1/1/2/3}.awR label:nth-child(2){grid-area:2/1}.awR label:nth-child(3){grid-area:2/2/3/4}.awR label:nth-child(4){grid-area:3/1/4/4}.awR .x{grid-area:1/3}.awL{grid-template-columns:minmax(0,1fr) 9.5em}.awK{grid-template-columns:minmax(0,1fr) 8em 36px}.awA{flex-wrap:wrap}.awN button{flex:1 1 100%}}
 </style>
 </body>
 </html>

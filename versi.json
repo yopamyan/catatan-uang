@@ -1,6 +1,40 @@
 {
- "terbaru": "1.7",
+ "terbaru": "1.9",
  "versi": [
+  {
+   "v": "1.9",
+   "tgl": "2026-12-28",
+   "judul": "Nama baru: Cakeu Sehat",
+   "ubah": [
+    [
+     "ubah",
+     "Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."
+    ]
+   ]
+  },
+  {
+   "v": "1.8",
+   "tgl": "2026-12-24",
+   "judul": "Siap untuk pengguna baru",
+   "ubah": [
+    [
+     "baru",
+     "Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."
+    ],
+    [
+     "baru",
+     "Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."
+    ],
+    [
+     "baru",
+     "Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."
+    ],
+    [
+     "baru",
+     "Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."
+    ]
+   ]
+  },
   {
    "v": "1.7",
    "tgl": "2026-12-24",
