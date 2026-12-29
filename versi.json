@@ -1,6 +1,65 @@
 {
- "terbaru": "1.11",
+ "terbaru": "1.12",
  "versi": [
+  {
+   "v": "1.12",
+   "tgl": "2026-12-29",
+   "judul": "Perbaikan hasil audit",
+   "ubah": [
+    [
+     "perbaikan",
+     "Penulisan ke spreadsheet tidak lagi mengosongkan tabel lebih dulu, jadi catatan lama aman kalau Google gagal di tengah jalan. Tabel juga bisa lebih dari 1.000 baris."
+    ],
+    [
+     "perbaikan",
+     "HP dan laptop tidak lagi saling menimpa. Sebelum menyimpan, perubahan dari perangkat lain digabungkan dulu, dan cicilan yang sama tidak bisa tercatat dibayar dua kali."
+    ],
+    [
+     "perbaikan",
+     "Menempel nominal seperti Rp15.000,00 sekarang terbaca lima belas ribu."
+    ],
+    [
+     "perbaikan",
+     "Membuka berkas lain di alamat aplikasi tidak lagi mengganti tampilan yang dipakai saat offline."
+    ],
+    [
+     "perbaikan",
+     "Transaksi bertanggal nanti ikut dihitung di Proyeksi."
+    ],
+    [
+     "perbaikan",
+     "Dua tab yang sama-sama offline tidak lagi menghilangkan catatan."
+    ],
+    [
+     "perbaikan",
+     "Teks dan tombol yang kurang jelas dibuat lebih kontras, dan semua kolom di Atur terbaca oleh pembaca layar."
+    ],
+    [
+     "baru",
+     "Pemasukan atau tagihan rutin yang baru sebagian bisa ditandai menyusul, dan sisanya dihitung di Proyeksi."
+    ],
+    [
+     "baru",
+     "Aplikasi bertanya kalau pengeluaran yang dicatat tampaknya tagihan rutin, supaya tidak terhitung dua kali."
+    ],
+    [
+     "baru",
+     "Isian yang belum disimpan bisa dilanjutkan setelah form tertutup, dan tombol Enter langsung menyimpan."
+    ],
+    [
+     "ubah",
+     "Perubahan di Atur, termasuk tanggal saldo awal, bisa dibatalkan."
+    ],
+    [
+     "ubah",
+     "Halaman yang dibiarkan terbuka memuat catatan dari perangkat lain tiap sekitar dua menit."
+    ],
+    [
+     "ubah",
+     "Daftar kategori ikut disimpan di spreadsheet."
+    ]
+   ]
+  },
   {
    "v": "1.11",
    "tgl": "2026-12-29",

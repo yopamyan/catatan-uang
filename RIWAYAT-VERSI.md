@@ -1,6 +1,32 @@
 # Riwayat versi Cakeu Sehat (Catatan Keuangan Sehat)
 
-Versi terbaru: **1.11**
+Versi terbaru: **1.12**
+
+## 1.12 – Perbaikan hasil audit
+
+29 Desember 2026
+
+**Baru**
+
+- Pemasukan atau tagihan rutin yang baru sebagian bisa ditandai menyusul, dan sisanya dihitung di Proyeksi.
+- Aplikasi bertanya kalau pengeluaran yang dicatat tampaknya tagihan rutin, supaya tidak terhitung dua kali.
+- Isian yang belum disimpan bisa dilanjutkan setelah form tertutup, dan tombol Enter langsung menyimpan.
+
+**Perubahan**
+
+- Perubahan di Atur, termasuk tanggal saldo awal, bisa dibatalkan.
+- Halaman yang dibiarkan terbuka memuat catatan dari perangkat lain tiap sekitar dua menit.
+- Daftar kategori ikut disimpan di spreadsheet.
+
+**Perbaikan**
+
+- Penulisan ke spreadsheet tidak lagi mengosongkan tabel lebih dulu, jadi catatan lama aman kalau Google gagal di tengah jalan. Tabel juga bisa lebih dari 1.000 baris.
+- HP dan laptop tidak lagi saling menimpa. Sebelum menyimpan, perubahan dari perangkat lain digabungkan dulu, dan cicilan yang sama tidak bisa tercatat dibayar dua kali.
+- Menempel nominal seperti Rp15.000,00 sekarang terbaca lima belas ribu.
+- Membuka berkas lain di alamat aplikasi tidak lagi mengganti tampilan yang dipakai saat offline.
+- Transaksi bertanggal nanti ikut dihitung di Proyeksi.
+- Dua tab yang sama-sama offline tidak lagi menghilangkan catatan.
+- Teks dan tombol yang kurang jelas dibuat lebih kontras, dan semua kolom di Atur terbaca oleh pembaca layar.
 
 ## 1.11 – Kas awal per bulan
 

@@ -6,7 +6,7 @@
  * Setiap permintaan tanpa kunci yang benar ditolak. Kunci tidak ditulis di kode ini.
  */
 
-var VERSI_KODE = 2;
+var VERSI_KODE = 3;
 
 // Tabel berbaris (punya kolom id). [judul kolom, kunci di aplikasi, tipe]
 var TABLES = {
@@ -174,12 +174,18 @@ function readTable_(ss, def) {
     });
 }
 
+// Baris ganda (sisa penulisan yang terputus) dibaca sekali saja. Baris tanpa id tetap dibaca.
+function unik_(rows, key) {
+  var ada = {};
+  return rows.filter(function (o) { var k = 'k' + o[key]; if (o[key] && ada[k]) return false; ada[k] = true; return true; });
+}
+
 function getState_() {
   ensureSetup_();
   var ss = SpreadsheetApp.getActive(), S = { v: 1, gs: VERSI_KODE };
-  Object.keys(TABLES).forEach(function (k) { S[k] = readTable_(ss, TABLES[k]); });
-  S.wal = readTable_(ss, SETTINGS.wal).map(function (w) { return { n: w.n, j: w.j || 'kas', s: w.s || 0 }; });
-  S.plp = readTable_(ss, SETTINGS.plp).map(function (p) { return { n: p.n, due: p.due || 5 }; });
+  Object.keys(TABLES).forEach(function (k) { S[k] = unik_(readTable_(ss, TABLES[k]), 'id'); });
+  S.wal = unik_(readTable_(ss, SETTINGS.wal), 'n').map(function (w) { return { n: w.n, j: w.j || 'kas', s: w.s || 0 }; });
+  S.plp = unik_(readTable_(ss, SETTINGS.plp), 'n').map(function (p) { return { n: p.n, due: p.due || 5 }; });
   S.ang = {}; S.angM = {};
   readTable_(ss, SETTINGS.ang).forEach(function (a) {
     if (!a.k) return;
@@ -205,19 +211,23 @@ function toRow_(def, o) {
     if (v === undefined || v === null) return '';
     if (c[2] === 'ts') return v ? new Date(v) : '';
     if (c[2] === 'bool') return !!v;
-    return v;
+    // teks yang diawali "=" akan dibaca Sheets sebagai rumus
+    return typeof v === 'string' ? v.replace(/^\s*=+\s*/, '') : v;
   });
 }
 
 function fmt_(c) { return c[2] === 'num' ? '#,##0' : c[2] === 'ts' ? 'yyyy-mm-dd hh:mm' : c[2] === 'bool' ? 'General' : '@'; }
 
+// Menulis isi baru dulu, baru membersihkan sisa baris lama. Kalau Google gagal di tengah jalan, data lama tidak hilang.
 function writeAll_(sh, def, rows) {
-  var n = def.cols.length, last = sh.getLastRow();
-  if (last > 1) sh.getRange(2, 1, last - 1, n).clearContent();
-  if (!rows.length) return;
-  var f = def.cols.map(fmt_), rg = sh.getRange(2, 1, rows.length, n);
-  rg.setNumberFormats(rows.map(function () { return f; }));
-  rg.setValues(rows);
+  var n = def.cols.length, last = sh.getLastRow(), max = sh.getMaxRows(), butuh = rows.length + 1;
+  if (butuh > max) sh.insertRowsAfter(max, butuh - max + 200);
+  if (rows.length) {
+    var f = def.cols.map(fmt_), rg = sh.getRange(2, 1, rows.length, n);
+    rg.setNumberFormats(rows.map(function () { return f; }));
+    rg.setValues(rows);
+  }
+  if (last > butuh) sh.getRange(butuh + 1, 1, last - butuh, n).clearContent();
 }
 
 function applyTable_(ss, def, up, del) {
@@ -225,7 +235,13 @@ function applyTable_(ss, def, up, del) {
   var rows = last > 1 ? sh.getRange(2, 1, last - 1, n).getValues() : [];
   var dels = {};
   (del || []).forEach(function (id) { dels[id] = true; });
-  rows = rows.filter(function (r) { return r.join('') !== '' && !dels[String(r[0])]; });
+  var ada = {};
+  rows = rows.filter(function (r) {
+    var id = String(r[0]);
+    if (r.join('') === '' || dels[id] || (id && ada['k' + id])) return false;
+    ada['k' + id] = true;
+    return true;
+  });
   var idx = {};
   rows.forEach(function (r, i) { idx[String(r[0])] = i; });
   (up || []).forEach(function (o) {

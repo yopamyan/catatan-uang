@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('catatan-uang-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf7,#1a1513);--sf:light-dark(#ffffff,#28201c);--ink:light-dark(#1c1816,#f6ebe6);--mute:light-dark(#655852,#bcaaa2);--line:light-dark(#eadcd5,#40332d);--teal:light-dark(#0d7680,#4cc0c9);--hero:light-dark(#0d7680,#0a5359);--claret:light-dark(#bf2f1b,#ff8a70);--ochre:light-dark(#8f5600,#f2b34f);--dompet:light-dark(#0d7680,#4cc0c9);--masuk:light-dark(#17784a,#5fd39a);--keluar:light-dark(#bf2f1b,#ff8a70);--tabung:light-dark(#1d5fbf,#7db4ff);--paylater:light-dark(#a3198c,#f08be0);--proyeksi:light-dark(#5a3fc0,#b3a1ff);--netral:light-dark(#33415f,#aab8dc)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf7,#1a1513);--sf:light-dark(#ffffff,#28201c);--ink:light-dark(#1c1816,#f6ebe6);--mute:light-dark(#655852,#bcaaa2);--line:light-dark(#eadcd5,#40332d);--teal:light-dark(#0a5f68,#4cc0c9);--hero:light-dark(#0d7680,#0a5359);--claret:light-dark(#bf2f1b,#ff8a70);--ochre:light-dark(#8f5600,#f2b34f);--dompet:light-dark(#0d7680,#4cc0c9);--masuk:light-dark(#11633c,#5fd39a);--keluar:light-dark(#a52715,#ff8a70);--tabung:light-dark(#1d5fbf,#7db4ff);--paylater:light-dark(#a3198c,#f08be0);--proyeksi:light-dark(#5a3fc0,#b3a1ff);--netral:light-dark(#33415f,#aab8dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -121,7 +121,7 @@ nav.tabs button[aria-current]{color:var(--teal);box-shadow:inset 0 3px 0 var(--t
   </form>
 </section>
 <main>
-<div class="gsL" id="gsL" hidden><div class="wrap"><span>Kode Apps Script di spreadsheet-mu perlu diperbarui supaya semua fitur berfungsi.</span><button class="btn-s" id="gsB">Lihat langkahnya</button></div></div>
+<div class="gsL" id="gsL" hidden><div class="wrap"><span>Kode Apps Script di spreadsheet-mu perlu diperbarui supaya penyimpanannya lebih aman.</span><button class="btn-s" id="gsB">Lihat langkahnya</button></div></div>
 <section class="view" id="v-beranda">
   <div class="hero"><div class="wrap">
     <div class="hl"><div class="lab">Sisa uang bebas bulan ini</div>
@@ -267,11 +267,11 @@ tr.sum td{font-weight:800}
   <div class="wrap set">
     <div>
       <div class="blk"><h2>Tampilan</h2><div class="seg" style="grid-template-columns:repeat(3,1fr);max-width:360px"><button data-theme-opt="auto">Otomatis</button><button data-theme-opt="light">Terang</button><button data-theme-opt="dark">Gelap</button></div><p class="small mute">Otomatis mengikuti pengaturan perangkat. Pilihan disimpan di perangkat ini saja.</p></div>
-      <div class="blk"><h2>Batas aman kas</h2><div class="kv"><span>Penyangga minimal tiap bulan</span><input id="buf" inputmode="numeric"></div>
+      <div class="blk"><h2>Batas aman kas</h2><div class="kv"><span>Penyangga minimal tiap bulan</span><input id="buf" inputmode="numeric" aria-label="Penyangga minimal tiap bulan"></div>
         <p class="small mute">Kas akhir di bawah angka ini ditandai waspada, di bawah nol ditandai defisit.</p></div>
       <div class="blk adaPl"><h2>Dana paylater</h2><p class="small mute">Berapa yang disisihkan untuk tagihan bulan depan diatur per bulan. Ketuk "Rencana sisihan" di kartu Dana paylater di Beranda, atau di rincian bulan pada Proyeksi.</p></div>
       <div class="blk"><h2>Dompet</h2>
-        <div class="kv" style="margin-bottom:12px"><span>Saldo awal per tanggal</span><input type="date" id="sDate"></div>
+        <div class="kv" style="margin-bottom:12px"><span>Saldo awal per tanggal</span><input type="date" id="sDate" aria-label="Saldo awal per tanggal"></div>
         <div id="sw"></div>
         <div class="addrow"><input id="nwN" placeholder="Dompet baru, misal Tunai" aria-label="Nama dompet baru"><select id="nwJ" aria-label="Jenis dompet"><option value="kas">Kas</option><option value="tabungan">Tabungan</option></select><button class="btn-s" id="nwAdd">Tambah</button></div>
         <p class="small mute">Isi saldo asli tiap dompet pada tanggal di atas. Transaksi sebelum tanggal itu dianggap sudah termasuk saldo awal. Nama dompet bisa diganti langsung; dompet yang sudah dipakai transaksi tidak bisa dihapus.</p></div>
@@ -326,7 +326,7 @@ tr.sum td{font-weight:800}
     </div>
   </div>
 </section>
-<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.11 · Riwayat versi</button></div>
+<div class="wrap verF"><button data-r="versi" id="verB">Versi 1.12 · Riwayat versi</button></div>
 </main>
 
 <style>
@@ -366,11 +366,11 @@ tr.sum td{font-weight:800}
     <div class="seg" id="seg">
       <button data-t="keluar">Keluar</button><button data-t="masuk">Masuk</button><button data-t="transfer">Transfer</button><button data-t="paylater">Paylater</button>
     </div>
-    <input class="amt" id="amt" inputmode="numeric" autocomplete="off" placeholder="Rp0" aria-label="Nominal">
+    <input class="amt" id="amt" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="Rp0" aria-label="Nominal">
     <div id="fbody"></div>
     <div class="g2">
       <label>Tanggal<input type="date" id="fd"></label>
-      <label>Keterangan<input id="fk" placeholder="opsional"></label>
+      <label>Keterangan<input id="fk" placeholder="opsional" enterkeyhint="done"></label>
     </div>
     <p class="small neg" id="fmsg" role="alert"></p>
     <button class="btn-s danger" id="fdel" hidden>Hapus transaksi</button>
@@ -416,6 +416,15 @@ const endOf = m => m + '-' + pad(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).get
 const rp = n => (Math.round(n) < 0 ? '−' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleString('id-ID');
 const num = s => +String(s).replace(/\D/g, '') || 0;
 const dots = n => n ? n.toLocaleString('id-ID') : '';
+/* nominal tempelan: 15.000,00 dan 15,000.00 sama-sama lima belas ribu. Dua angka di belakang tanda terakhir berarti sen. */
+const uang = s => { const x = String(s).replace(/[^\d.,]/g, '').replace(/[.,]+$/, ''), q = x.match(/^(.*\d)[.,](\d{1,2})$/); return q ? num(q[1]) + (+q[2] >= (q[2].length > 1 ? 50 : 5) ? 1 : 0) : num(x); };
+document.addEventListener('input', e => {
+  const el = e.target, d = e.data;
+  if (!el || el.tagName !== 'INPUT' || !(el.inputMode === 'numeric' || el.dataset.ob) || el.type === 'month') return;
+  if (!(/Paste|Drop|Replacement/.test(e.inputType || '') || (e.inputType === 'insertText' && d && d.length > 2))) return;
+  const s = d && /\d/.test(d) ? d : el.value; if (!/\d[.,]\d/.test(s)) return;
+  el.value = (/^\s*[-−]/.test(s) ? '−' : '') + uang(s);
+}, true);
 const isTab = k => CAT.tabung.includes(k);
 const CC = {
   'Makan':'#d9480f','Jajan':'#e8590c','Belanja Kebutuhan':'#a0522d','Listrik':'#c99400','Internet':'#1971c2','Transportasi':'#5f3dc4',
@@ -583,6 +592,7 @@ const diffState = a => {
   }
   const chg = new Set(SETK.filter(k => JSON.stringify(a[k]) !== JSON.stringify(S[k])));
   if (chg.has('ang') || chg.has('angM')) { chg.add('ang'); chg.add('angM'); }
+  if (S.defW._kat && !(a.defW || {})._kat) chg.add('cats');
   return {ops, settings: chg.size ? Object.fromEntries([...chg].map(k => [k, S[k]])) : null};
 };
 const dirty = () => !!confirmed && JSON.stringify(S) !== confirmed;
@@ -594,6 +604,87 @@ const failed = e => {
   setSync(dirty() ? `Belum terkirim, dicoba lagi ${s} detik` : 'Belum bisa memuat data terbaru', true);
   clearTimeout(retryT); retryT = setTimeout(sync, s * 1000);
 };
+/* ---------- menggabungkan perubahan dari dua perangkat ----------
+   b = data terakhir yang diketahui bersama, m = data di sini, t = data di spreadsheet (atau tab lain).
+   Tiap bagian yang hanya diubah satu pihak dipakai dari pihak itu, jadi tidak ada yang saling menimpa. */
+const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const rapi = x => Array.isArray(x) ? x.map(rapi) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).filter(k => k !== 'at' && x[k] !== '' && x[k] != null).sort().map(k => [k, rapi(x[k])]).filter(([, v]) => !obj(v) || Object.keys(v).length)) : x;
+const sama = (a, b) => a === b || JSON.stringify(rapi(a)) === JSON.stringify(rapi(b));
+const kun = x => obj(x) ? (x.id ?? x.n) : x;
+const gab3 = (b, m, t) => {
+  if (sama(m, b) || sama(m, t)) return t;
+  if (sama(t, b)) return m;
+  if (obj(m) && obj(t)) {
+    const B = obj(b) ? b : {}, o = {};
+    for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = gab3(B[k], m[k], t[k]); if (v !== undefined) o[k] = v; }
+    return o;
+  }
+  if (Array.isArray(m) && Array.isArray(t)) {
+    const P = a => new Map((Array.isArray(a) ? a : []).map(x => [kun(x), x])), B = P(b), M = P(m), T = P(t), o = [];
+    for (const k of new Set([...T.keys(), ...M.keys()])) { const v = gab3(B.get(k), M.get(k), T.get(k)); if (v !== undefined) o.push(v); }
+    return o;
+  }
+  return m;
+};
+const samaTab = (a = [], b = []) => { if (a.length !== b.length) return false; const B = new Map(b.map(x => [x.id, x])); return a.every(x => B.has(x.id) && sama(x, B.get(x.id))); };
+const samaData = (a, b) => TB.every(k => samaTab(a[k], b[k])) && SETK.every(k => sama(a[k], b[k])) && (a.url || '') === (b.url || '') && (+a.gs || 1) === (+b.gs || 1);
+const gabung = (b, mine, t) => {
+  const m = JSON.parse(JSON.stringify(mine)), kabar = new Set(), cari = (s, k, id) => (s[k] || []).find(x => x.id === id);
+  const buang = id => { m.tx = m.tx.filter(x => x.id !== id); };
+  /* jadwal atau isi belanja paylater diubah di dua tempat: pakai yang sudah tersimpan */
+  const bentuk = (s, id) => [cari(s, 'pl', id), s.cic.filter(c => c.plid === id).sort((x, y) => x.ke - y.ke).map(({paid, txid, ...c}) => c)];
+  const lunas = (s, id) => s.cic.filter(c => c.plid === id && c.paid).map(c => c.id + c.txid).sort();
+  for (const {id} of b.pl) {
+    const M = bentuk(m, id), B = bentuk(b, id), T = bentuk(t, id);
+    if (sama(M, B) || sama(M, T) || (sama(T, B) && sama(lunas(t, id), lunas(b, id)))) continue;
+    kabar.add('Belanja paylater yang sama sudah berubah di perangkat lain, jadi perubahan jadwalnya di sini tidak dipakai. Cek lagi di tab Paylater.');
+    const bayarku = m.cic.filter(c => c.plid === id && c.paid && !cari(b, 'cic', c.id)?.paid);
+    m.cic = m.cic.filter(c => c.plid !== id).concat(t.cic.filter(c => c.plid === id).map(c => { const q = bayarku.find(x => x.id === c.id); return q && !c.paid ? {...c, paid: true, txid: q.txid} : {...c}; }));
+    bayarku.forEach(q => { if (!m.cic.some(c => c.txid === q.txid)) buang(q.txid); });
+    m.pl = m.pl.filter(p => p.id !== id).concat(t.pl.filter(p => p.id === id));
+    const milik = x => (x.t === 'paylater' && x.plid === id) || (x.t === 'bayar' && b.cic.some(c => c.id === x.cid && c.plid === id));
+    m.tx = m.tx.filter(x => !(milik(x) && cari(b, 'tx', x.id))).concat(t.tx.filter(x => milik(x) && cari(b, 'tx', x.id)));
+  }
+  /* cicilan, rencana, atau rutin yang sama dicatat di dua tempat: cukup sekali */
+  for (const k of ['cic', 'ren']) m[k] = m[k].flatMap(x => {
+    const lama = cari(b, k, x.id), T = cari(t, k, x.id); if (!lama) return [x];
+    if (!T && k === 'cic' && !x.txid) return [];
+    if (!x.txid || lama.txid === x.txid) return [x];
+    if (!T && k === 'cic') { buang(x.txid); kabar.add('Cicilan yang kamu bayar sudah dihapus di perangkat lain, jadi pembayarannya tidak dicatat.'); return []; }
+    if (T && T.txid && T.txid !== x.txid && T.txid !== lama.txid) { buang(x.txid); kabar.add(k === 'cic' ? 'Cicilan itu sudah dicatat dibayar di perangkat lain, jadi tidak dicatat dua kali.' : 'Rencana itu sudah dicatat terealisasi di perangkat lain, jadi tidak dicatat dua kali.'); return [{...T}]; }
+    return [x];
+  });
+  for (const x of m.tx.filter(x => x.rut && !cari(b, 'tx', x.id))) if (t.tx.some(y => y.id !== x.id && y.rut === x.rut && y.n === x.n && mk(y.d) === mk(x.d) && !cari(b, 'tx', y.id))) { buang(x.id); kabar.add('Transaksi rutin itu sudah dicatat di perangkat lain, jadi tidak dicatat dua kali.'); }
+  const r = {...t}; for (const k of [...TB, ...SETK]) r[k] = gab3(b[k], m[k], t[k]);
+  const adaTx = new Set(r.tx.map(x => x.id));
+  r.cic = r.cic.map(c => !c.txid || (c.paid && adaTx.has(c.txid)) ? c : adaTx.has(c.txid) ? {...c, paid: true} : (({txid, ...q}) => ({...q, paid: false}))(c));
+  return {S: r, kabar: [...kabar]};
+};
+const isi = d => { d.angM = d.angM || {}; d.defW = d.defW || {}; d.sisM = d.sisM || {}; d.cats = d.cats && d.cats.keluar ? d.cats : JSON.parse(JSON.stringify(CAT0)); return d; };
+/* b -> t: perubahan pihak lain dimasukkan ke data di sini, termasuk ke titik "Batalkan" */
+const masukkan = (b, t) => {
+  const g = gabung(b, S, t); S = g.S; CAT = S.cats;
+  if (undoSnap) undoSnap = JSON.stringify(gabung(b, JSON.parse(undoSnap), t).S);
+  return g.kabar;
+};
+const editing = () => document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-atur input, #v-atur select, #renForm input');
+let tarikT = 0, nunggu = 0;
+const TUNGGU = {code: 'tunggu'};
+const kirim = async () => {
+  /* ambil dulu isi spreadsheet, gabungkan, baru kirim yang berubah */
+  const c = conn, d = isi(await api('getState')); let kabar = [];
+  if (conn !== c || !confirmed) throw TUNGGU;
+  const b = JSON.parse(confirmed);
+  if (!samaData(b, d)) {
+    if (editing() && nunggu++ < 3) throw TUNGGU;
+    kabar = masukkan(b, d); confirmed = JSON.stringify(d); persist(); wire(); render();
+  }
+  nunggu = 0; tarikT = Date.now(); pull = false;
+  const sent = JSON.stringify(S), p = diffState(JSON.parse(confirmed));
+  if (p.ops.length || p.settings) await api('apply', p);
+  confirmed = sent; persist();
+  if (kabar.length) pesan(kabar.join(' '), '', null, 9000);
+};
 const save = () => {
   if (!confirmed) return;
   epoch++; persist();
@@ -602,25 +693,45 @@ const save = () => {
   if (!p.ops.length && !p.settings) { confirmed = sent; persist(); setSync('Tersimpan di Sheets'); return; }
   if (!navigator.onLine) { failed(); return; }
   busy = true; setSync('Menyimpan…'); clearTimeout(retryT);
-  api('apply', p).then(() => { busy = false; fails = 0; confirmed = sent; persist(); if (dirty()) save(); else { setSync('Tersimpan di Sheets'); if (pull) sync(); } }, e => { busy = false; failed(e); });
+  kirim().then(() => { busy = false; fails = 0; if (dirty()) save(); else setSync('Tersimpan di Sheets'); }, e => {
+    busy = false;
+    if (e === TUNGGU) { clearTimeout(retryT); retryT = setTimeout(sync, 2500); return; }
+    failed(e);
+  });
 };
 /* kirim yang tertunda dulu, baru ambil data terbaru */
-const editing = () => document.querySelector('.ov.on') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-atur input, #v-atur select, #renForm input'));
 const sync = async () => {
   if (!conn || denied || busy) return;
   if (dirty()) { save(); return; }
   if (!navigator.onLine) { failed(); return; }
-  const ep = epoch;
+  const ep = epoch, c = conn;
   try {
-    const d = await api('getState');
-    if (busy || dirty()) return;
-    if (ep !== epoch || editing()) { clearTimeout(retryT); retryT = setTimeout(sync, 8000); return; }
+    const d = isi(await api('getState'));
+    if (busy || dirty() || conn !== c) return;
+    tarikT = Date.now();
+    if (confirmed && samaData(JSON.parse(confirmed), d)) { fails = 0; pull = false; setSync('Tersimpan di Sheets'); siapkan(); return; }
+    if (ep !== epoch || editing() || document.querySelector('.ov.on')) { clearTimeout(retryT); retryT = setTimeout(sync, 8000); return; }
     fails = 0; boot(d);
   } catch (e) { failed(e); }
 };
+const segar = jeda => { if (confirmed && !document.hidden && Date.now() - tarikT > jeda) sync(); };
 addEventListener('online', sync);
 addEventListener('offline', () => failed());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && confirmed) { if (!editing()) render(); sync(); } });
+/* jendela yang dibiarkan terbuka tetap memuat catatan dari perangkat lain */
+addEventListener('focus', () => segar(1e4));
+setInterval(() => segar(11e4), 6e4);
+/* tab lain di perangkat ini: ambil catatannya yang belum terkirim, supaya tidak saling menimpa di penyimpanan browser */
+addEventListener('storage', e => {
+  if (e.key !== DK || !e.newValue || !conn || !confirmed) return;
+  let o; try { o = JSON.parse(e.newValue); } catch (x) { return; }
+  if (!o || o.url !== conn.url || !o.S || !o.confirmed) return;
+  const b = JSON.parse(o.confirmed);
+  if (samaData(b, o.S)) { segar(5e3); return; }
+  const lama = S, kabar = masukkan(b, o.S); if (samaData(lama, S)) { S = lama; CAT = S.cats; return; }
+  persist(); if (!editing()) render(); setSync(navigator.onLine ? 'Menyimpan…' : 'Offline, tersimpan di perangkat');
+  if (navigator.onLine) setTimeout(save, 1500); if (kabar.length) pesan(kabar.join(' '), '', null, 9000);
+});
 
 /* ---------- perhitungan ---------- */
 const kasW = () => S.wal.filter(w => w.j === 'kas');
@@ -648,17 +759,18 @@ const wBal = n => { const set = new Set([n]); let v = +(S.wal.find(w => w.n === 
 const tabCat = k => S.tx.filter(t => t.k === k && t.d >= sDate() && t.d <= today()).reduce((s, t) => s + (t.t === 'keluar' ? t.n : t.t === 'pakai' ? -t.n : 0), 0);
 const tabTotal = () => S.wal.filter(w => w.j === 'tabungan').reduce((a, w) => a + wBal(w.n), 0) + CAT.tabung.reduce((s, k) => s + tabCat(k), 0);
 const agg = (m, upto) => {
-  const a = {masuk:0, mk:{}, tunai:{}, pl:{}, tab:{}, bayar:0, kor:0, sis:0, lk:0, pakai:0};
+  const a = {masuk:0, mk:{}, tunai:{}, pl:{}, tab:{}, bayar:0, kor:0, sis:0, lk:0, pakai:0, res:0, ada:0};
   const sD = sDate();
   const L = new Set(S.ren.filter(r => r.txid).map(r => r.txid));
   for (const t of S.tx) {
     if (mk(t.d) !== m || (t.d < sD && t.t !== 'paylater') || (upto && t.d > upto)) continue;
+    a.ada++;
     if (t.t === 'keluar' && (L.has(t.id) || t.rut)) { a.lk += t.n; continue; }
     if (t.t === 'pakai') { a.pakai += t.n; continue; }
     if (t.t === 'masuk') { a.masuk += t.n; a.mk[t.k] = (a.mk[t.k] || 0) + t.n; }
     else if (t.t === 'keluar') { const o = isTab(t.k) ? a.tab : a.tunai; o[t.k] = (o[t.k] || 0) + t.n; }
     else if (t.t === 'paylater') a.pl[t.k] = (a.pl[t.k] || 0) + t.n;
-    else if (t.t === 'bayar') a.bayar += t.n - (+t.res || 0);
+    else if (t.t === 'bayar') { a.bayar += t.n - (+t.res || 0); a.res += +t.res || 0; }
     else if (t.t === 'sisih') a.sis += t.n;
     else if (t.t === 'koreksi') a.kor += t.n;
   }
@@ -678,11 +790,18 @@ const ang = (k, m) => { const o = m && S.angM[m]; return +(o && k in o ? o[k] : 
 const isOv = (k, m) => !!(S.angM[m] && k in S.angM[m]);
 const sumK = (ks, f) => ks.reduce((a, k) => a + f(k), 0);
 const unpaidDue = f => S.cic.filter(c => !c.paid && f(c)).reduce((x, c) => x + c.n, 0);
-const resBal = () => Math.max(0, S.tx.filter(t => t.t === 'sisih').reduce((s, t) => s + t.n, 0) - S.tx.filter(t => t.t === 'bayar').reduce((s, t) => s + (+t.res || 0), 0));
+const resBal = d => Math.max(0, S.tx.reduce((s, t) => d && t.d > d ? s : t.t === 'sisih' ? s + t.n : t.t === 'bayar' ? s - (+t.res || 0) : s, 0));
 const sisPlan = m => +(S.sisM[m]) || 0;
 const rutInSaldo = (x, m) => { const s = sDate(); return mk(s) === m && +x.tgl < +s.slice(8); };
 const rutLate = (x, m) => m === mk(today()) && !rutReal(x, m) && !rutInSaldo(x, m) && +x.tgl <= +today().slice(8);
-const rutPend = (m, j) => S.rut.filter(x => rutJ(x) === j && !rutReal(x, m) && !rutInSaldo(x, m)).reduce((s, x) => s + (+x.nom || 0), 0);
+/* rutin yang baru tercatat sebagian: sisanya dihitung hanya kalau ditandai menyusul (S.defW._sisa: 1 menyusul, 0 sudah pas) */
+const rutTot = (x, m) => S.tx.filter(t => mk(t.d) === m && t.d >= sDate() && (t.rut === x.id || (rutJ(x) === 'masuk' && t.t === 'masuk' && !t.rut && t.k === rutK(x)))).reduce((s, t) => s + t.n, 0);
+const rutKur = (x, m) => { const g = rutTot(x, m), k = (+x.nom || 0) - g; return g && k > 0 ? k : 0; };
+const rutTanda = (x, m) => S.defW._sisa?.[m + '|' + x.id];
+const rutSusul = (x, m) => rutTanda(x, m) === 1 ? rutKur(x, m) : 0;
+const rutTunggu = (x, m) => rutReal(x, m) ? rutSusul(x, m) : rutInSaldo(x, m) ? 0 : +x.nom || 0;
+const rutTanya = (x, m) => !rutInSaldo(x, m) && rutKur(x, m) >= .1 * x.nom && rutTanda(x, m) !== 0;
+const rutPend = (m, j) => S.rut.filter(x => rutJ(x) === j).reduce((s, x) => s + rutTunggu(x, m), 0);
 
 const nolM = m => (S.defW._nol || []).includes(m);
 const setNol = (ms, on) => { const m0 = mk(today()), a = (S.defW._nol || []).filter(x => x >= m0 && !ms.includes(x)); if (on) a.push(...ms); S.defW._nol = a.sort(); };
@@ -690,30 +809,18 @@ const proj = asli => {
   const m0 = mk(today()), out = [];
   let prev = 0, pool = 0;
   for (let i = 0; i < 6; i++) {
-    const m = addM(m0, i), r = {m};
-    if (i === 0) {
-      const a = agg(m), P = resBal(), dueNow = unpaidDue(c => c.due <= endOf(m));
-      r.awal = kasAt(m + '-01');
-      const day = +today().slice(8), rutN = new Set(S.rut.map(x => x.n));
-      r.pem = a.masuk + rutPend(m, 'masuk') + ren(m, 'masuk');
-      r.beban = sumK(CAT.keluar, k => Math.max(a.tunai[k] || 0, Math.max(ang(k, m) - (a.pl[k] || 0), 0))) + ren(m, 'keluar') + a.lk + rutPend(m, 'keluar');
-      r.tab = sumK(CAT.tabung, k => Math.max(a.tab[k] || 0, ang(k, m)));
-      r.due = a.bayar + dueNow;
-      r.cic = a.bayar + Math.max(0, dueNow - P);
-      r.sis = Math.max(sisPlan(m), a.sis);
-      r.kor = a.kor;
-      pool = Math.max(0, P - dueNow) + (r.sis - a.sis);
-    } else {
-      r.awal = prev;
-      r.pem = rutSum('masuk') + ren(m, 'masuk');
-      r.beban = sumK(CAT.keluar, k => ang(k, m)) + rutSum('keluar') + ren(m, 'keluar');
-      r.tab = sumK(CAT.tabung, k => ang(k, m));
-      r.due = unpaidDue(c => mk(c.due) === m);
-      r.cic = Math.max(0, r.due - pool);
-      r.sis = sisPlan(m);
-      r.kor = 0;
-      pool = Math.max(0, pool - r.due) + r.sis;
-    }
+    /* bulan ini dan bulan nanti dihitung dengan cara yang sama: yang sudah tercatat (termasuk bertanggal nanti) + yang masih direncanakan */
+    const m = addM(m0, i), r = {m}, a = agg(m), due = unpaidDue(c => i ? mk(c.due) === m : c.due <= endOf(m));
+    const dana = i ? Math.max(0, pool + a.sis - a.res) : resBal(endOf(m));
+    r.awal = i ? prev : kasAt(m + '-01');
+    r.pem = a.masuk + rutPend(m, 'masuk') + ren(m, 'masuk');
+    r.beban = sumK(CAT.keluar, k => Math.max(a.tunai[k] || 0, Math.max(ang(k, m) - (a.pl[k] || 0), 0))) + ren(m, 'keluar') + a.lk + rutPend(m, 'keluar');
+    r.tab = sumK(CAT.tabung, k => Math.max(a.tab[k] || 0, ang(k, m)));
+    r.due = a.bayar + due;
+    r.cic = a.bayar + Math.max(0, due - dana);
+    r.sis = Math.max(sisPlan(m), a.sis);
+    r.kor = a.kor;
+    pool = Math.max(0, dana - due) + (r.sis - a.sis);
     r.sisa = r.awal; r.nol = !asli && nolM(m); if (r.nol) r.awal = 0;
     r.akhir = r.awal + r.pem - r.beban - r.tab - r.cic - r.sis + r.kor;
     r.st = r.akhir < 0 ? 'defisit' : r.akhir < S.buf ? 'waspada' : 'aman';
@@ -723,11 +830,12 @@ const proj = asli => {
   return out;
 };
 const freeNow = () => {
-  const m0 = mk(today()), a = agg(m0, today());
-  const o = {kas: kasAt(), dana: resBal()};
-  o.sisaB = sumK(CAT.keluar, k => Math.max(ang(k, m0) - (a.tunai[k] || 0) - (a.pl[k] || 0), 0)) + ren(m0, 'keluar') + rutPend(m0, 'keluar');
-  o.sisaT = sumK(CAT.tabung, k => Math.max(ang(k, m0) - (a.tab[k] || 0), 0));
-  o.cic = Math.max(0, unpaidDue(c => c.due <= endOf(m0)) - o.dana);
+  /* a = seluruh bulan ini termasuk yang bertanggal nanti, b = sampai hari ini */
+  const m0 = mk(today()), a = agg(m0), b = agg(m0, today());
+  const o = {kas: kasAt(), dana: resBal()}, sisa = (real, now, plan) => Math.max(0, Math.max(real || 0, plan) - (now || 0));
+  o.sisaB = sumK(CAT.keluar, k => sisa(a.tunai[k], b.tunai[k], Math.max(ang(k, m0) - (a.pl[k] || 0), 0))) + a.lk - b.lk + ren(m0, 'keluar') + rutPend(m0, 'keluar');
+  o.sisaT = sumK(CAT.tabung, k => sisa(a.tab[k], b.tab[k], ang(k, m0)));
+  o.cic = a.bayar - b.bayar + Math.max(0, unpaidDue(c => c.due <= endOf(m0)) - o.dana);
   o.free = o.kas - o.sisaB - o.sisaT - o.cic;
   return o;
 };
@@ -750,7 +858,7 @@ const li = (lab, val, attr, cls = '') => attr
   ? `<button class="li" ${attr}><span>${lab}</span><span class="${cls} lv"><span>${val}</span><span class="ed" aria-hidden="true">›</span></span></button>`
   : `<div class="li"><span>${lab}</span><span class="${cls}">${val}</span></div>`;
 const detHTML = (r, i) => {
-  const m = r.m, a = i === 0 ? agg(m) : null;
+  const m = r.m, a = i === 0 || agg(m).ada ? agg(m) : null;
   const so = (key, title) => `<div class="ss" style="--c:var(--${{pem: 'masuk', beban: 'keluar', tab: 'tabung', cic: 'paylater', sis: 'paylater'}[key]})"><details data-sec="${m}:${key}" ${openS.has(m + ':' + key) ? 'open' : ''}><summary><h3>${title}</h3></summary>`;
   const sc = (val, cls) => `</details><div class="li jml"><span>Total</span><span class="${cls}">${val}</span></div></div>`;
   const rens = j => S.ren.filter(x => x.m === m && x.j === j).map(x => { const t = renTx(x);
@@ -760,24 +868,24 @@ const detHTML = (r, i) => {
     const plan = ang(k, m), ov = isOv(k, m) ? ' <span class="tag">khusus bulan ini</span>' : '';
     return li(dot(k) + esc(k) + ov, a ? `${rp(real(k))}<span class="of">dari ${rp(plan)}</span>` : rp(plan), `data-eang="${esc(k)}" data-m="${m}"`);
   }).join('');
-  const cics = S.cic.filter(c => i === 0 ? (c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : c.due <= endOf(m)) : (!c.paid && mk(c.due) === m))
+  const cics = S.cic.filter(c => c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : i === 0 ? c.due <= endOf(m) : mk(c.due) === m)
     .map(c => li(`${esc(c.p)} ${c.ke}/${c.of}${c.paid ? ' <span class="tag">lunas</span>' : ''}`, rp(c.n))).join('');
   return `<div class="pdet ${openP.has(m) ? 'on' : ''}" data-m="${m}">
     ${li('Kas awal' + (r.nol ? ` <span class="tag">mulai 0, sisa ${rp(r.sisa)} tidak dihitung</span>` : ''), rp(r.awal))}
     ${so('pem', 'Pemasukan')}
     ${S.rut.map((x, j) => {
       if (rutJ(x) !== 'masuk') return '';
-      const got = a && rutReal(x, m) > 0, inS = a && !got && rutInSaldo(x, m), late = a && rutLate(x, m);
-      const tag = got ? 'sudah dicatat' : inS ? 'sudah termasuk saldo awal' : late ? `<span class="neg">tgl ${x.tgl} lewat, belum dicatat</span>` : 'rutin';
+      const got = a && rutReal(x, m) > 0, ssl = got && rutSusul(x, m), inS = a && !got && rutInSaldo(x, m), late = a && rutLate(x, m);
+      const tag = ssl ? `sisa ${rp(ssl)} ditunggu` : got ? (i ? 'terjadwal' : 'sudah dicatat') : inS ? 'sudah termasuk saldo awal' : late ? `<span class="neg">tgl ${x.tgl} lewat, belum dicatat</span>` : 'rutin';
       return li(`${dot(x.n)}${esc(x.n)} <span class="tag">${tag}</span>`, got || inS ? `<s class="mute">${rp(x.nom)}</s>` : rp(x.nom), `data-erut="${j}"`);
     }).join('')}${rens('masuk')}
-    ${a ? `<p class="small mute">Sudah dicatat masuk bulan ini ${rp(a.masuk)}. Pemasukan rutin tetap dihitung sampai kamu mencatatnya. Yang jatuh sebelum kamu mulai memakai aplikasi dianggap sudah termasuk saldo awal.</p>` : ''}
+    ${a ? `<p class="small mute">${i ? `Terjadwal masuk ${mLab(m, 1)}` : 'Sudah dicatat masuk bulan ini'} ${rp(a.masuk)}. Pemasukan rutin tetap dihitung sampai kamu mencatatnya. Yang jatuh sebelum kamu mulai memakai aplikasi dianggap sudah termasuk saldo awal.</p>` : ''}
     ${sc('+' + rp(r.pem), 'pos')}
     ${so('beban', 'Beban')}
     ${cat(CAT.keluar, k => (a.tunai[k] || 0) + (a.pl[k] || 0)) || '<p class="small mute">Tidak ada anggaran.</p>'}${S.rut.map((x, j) => {
       if (rutJ(x) !== 'keluar') return '';
-      const got = a && rutReal(x, m) > 0, inS = a && !got && rutInSaldo(x, m), late = a && rutLate(x, m);
-      const tag = got ? 'sudah dicatat' : inS ? 'sudah termasuk saldo awal' : late ? `<span class="neg">tgl ${x.tgl} lewat, belum dicatat</span>` : 'rutin';
+      const got = a && rutReal(x, m) > 0, ssl = got && rutSusul(x, m), inS = a && !got && rutInSaldo(x, m), late = a && rutLate(x, m);
+      const tag = ssl ? `sisa ${rp(ssl)} ditunggu` : got ? (i ? 'terjadwal' : 'sudah dicatat') : inS ? 'sudah termasuk saldo awal' : late ? `<span class="neg">tgl ${x.tgl} lewat, belum dicatat</span>` : 'rutin';
       return li(`${dot(rutK(x))}${esc(x.n)} <span class="tag">${tag}</span>`, got || inS ? `<s class="mute">${rp(x.nom)}</s>` : rp(x.nom), `data-erut="${j}"`);
     }).join('')}${rens('keluar')}
     ${sc('−' + rp(r.beban), 'neg')}
@@ -867,9 +975,11 @@ const renderHome = () => {
       <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn-s prim" data-sisih="1">Sisihkan</button><span class="small mute">${due && have >= due ? 'Semua tagihan bulan depan sudah tertutup.' : plan > done ? `Kurang ${rp(plan - done)} dari rencana.` : due > have ? `Sisa ${rp(due - have)} dibayar dari uang ${mLab(m1, 1)}.` : ''}</span></div>`;
   }
   {
-    const m0 = mk(today()), late = S.rut.map((x, i) => ({x, i})).filter(({x}) => rutLate(x, m0));
-    $('#lateBlk').style.display = late.length ? '' : 'none';
-    $('#late').innerHTML = late.map(({x, i}) => `<li><span class="av" style="--c:${catCol(x.n)}" aria-hidden="true">${esc(x.n.charAt(0).toUpperCase())}</span><div class="g"><div>${esc(x.n)}</div><div class="small mute">${rutJ(x) === 'keluar' ? 'pengeluaran' : 'pemasukan'} rutin, biasanya tgl ${x.tgl}</div></div><span class="a ${rutJ(x) === 'keluar' ? 'neg' : 'pos'}">${rp(x.nom)}</span><button class="btn-s prim" data-rutcat="${i}">Catat</button></li>`).join('');
+    const m0 = mk(today()), rx = S.rut.map((x, i) => ({x, i})), late = rx.filter(({x}) => rutLate(x, m0)), sbg = rx.filter(({x}) => rutTanya(x, m0));
+    $('#lateBlk').style.display = late.length || sbg.length ? '' : 'none';
+    $('#lateBlk h2').textContent = late.length ? 'Belum dicatat' : 'Baru sebagian';
+    $('#late').innerHTML = sbg.map(({x, i}) => { const k = rutKur(x, m0), ya = rutTanda(x, m0) === 1, masuk = rutJ(x) === 'masuk';
+      return `<li class="sbg"><span class="av" style="--c:${catCol(rutK(x) || x.n)}" aria-hidden="true">${esc(x.n.charAt(0).toUpperCase())}</span><div class="g"><div>${esc(x.n)} baru ${rp(rutTot(x, m0))}</div><div class="small mute">dari ${rp(x.nom)}. ${ya ? `Sisa ${rp(k)} ditunggu dan ikut dihitung di proyeksi.` : `Sisa ${rp(k)} belum dihitung di proyeksi.`}</div></div><div class="sbA">${ya ? `<button class="btn-s prim" data-rutcat="${i}">Catat sisanya</button><button class="btn-s" data-susul="0" data-i="${i}">Tidak jadi</button>` : `<button class="btn-s prim" data-susul="1" data-i="${i}">Sisanya menyusul</button><button class="btn-s" data-susul="0" data-i="${i}">${masuk ? 'Memang segini' : 'Sudah lunas'}</button>`}</div></li>`; }).join('') + late.map(({x, i}) => `<li><span class="av" style="--c:${catCol(x.n)}" aria-hidden="true">${esc(x.n.charAt(0).toUpperCase())}</span><div class="g"><div>${esc(x.n)}</div><div class="small mute">${rutJ(x) === 'keluar' ? 'pengeluaran' : 'pemasukan'} rutin, biasanya tgl ${x.tgl}</div></div><span class="a ${rutJ(x) === 'keluar' ? 'neg' : 'pos'}">${rp(x.nom)}</span><button class="btn-s prim" data-rutcat="${i}">Catat</button></li>`).join('');
   }
   const bills = S.cic.filter(c => !c.paid).sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 4);
   $('#bills').innerHTML = bills.length ? bills.map(c => `
@@ -891,19 +1001,19 @@ const renderHome = () => {
 const mxO = new Set();
 const mxN = v => (v < 0 ? '−' : '') + dots(Math.abs(v)).replace(/^$/, '0');
 const mxHTML = P => {
-  const m0 = P[0].m, a = agg(m0), ms = P.map(r => r.m), at0 = mk(today()) === m0;
+  const m0 = P[0].m, ms = P.map(r => r.m), AG = ms.map(m => agg(m)), at0 = mk(today()) === m0;
   const seri = f => ms.map((m, i) => f(m, i));
-  const rutRow = j => S.rut.map((x, n) => ({x, n})).filter(o => rutJ(o.x) === j).map(({x, n}) => ({lab: `${dot(j === 'masuk' ? x.n : rutK(x))}${esc(x.n)}`, sub: `rutin tgl ${x.tgl}`, v: seri((m, i) => i ? +x.nom || 0 : rutReal(x, m) || (rutInSaldo(x, m) ? 0 : +x.nom || 0)),
-    ket: seri((m, i) => i ? '' : rutReal(x, m) ? 'sudah dicatat' : rutInSaldo(x, m) ? 'termasuk saldo awal' : rutLate(x, m) ? 'belum dicatat' : ''), attr: () => `data-erut="${n}"`}));
-  const renRow = j => S.ren.filter(r => r.j === j).map(r => { const t = renTx(r), m = t ? mk(t.d) : r.m; return {lab: esc(r.k), sub: 'rencana sekali', v: seri((x, i) => x !== m || (t && i) ? 0 : t ? t.n : r.n), ket: seri(x => x === m && t ? 'terealisasi' : ''), attr: i => ms[i] === m ? `data-eren="${r.id}"` : ''}; }).filter(o => o.v.some(Boolean));
-  const katRow = (ks, f, all) => ks.map(k => ({lab: dot(k) + esc(k), v: seri((m, i) => i ? ang(k, m) : f(k)), ov: seri(m => isOv(k, m)), attr: i => `data-eang="${esc(k)}" data-m="${ms[i]}"`})).filter(o => all || o.v.some(Boolean));
+  const rutRow = j => S.rut.map((x, n) => ({x, n})).filter(o => rutJ(o.x) === j).map(({x, n}) => ({lab: `${dot(j === 'masuk' ? x.n : rutK(x))}${esc(x.n)}`, sub: `rutin tgl ${x.tgl}`, v: seri(m => rutTot(x, m) + rutTunggu(x, m)),
+    ket: seri((m, i) => rutSusul(x, m) ? 'sebagian ditunggu' : rutReal(x, m) ? (i ? 'terjadwal' : 'sudah dicatat') : rutInSaldo(x, m) ? 'termasuk saldo awal' : rutLate(x, m) ? 'belum dicatat' : ''), attr: () => `data-erut="${n}"`}));
+  const renRow = j => S.ren.filter(r => r.j === j).map(r => { const t = renTx(r), m = t ? mk(t.d) : r.m; return {lab: esc(r.k), sub: 'rencana sekali', v: seri(x => x !== m ? 0 : t ? t.n : r.n), ket: seri(x => x === m && t ? (t.d > today() ? 'terjadwal' : 'terealisasi') : ''), attr: i => ms[i] === m ? `data-eren="${r.id}"` : ''}; }).filter(o => o.v.some(Boolean));
+  const katRow = (ks, f, all) => ks.map(k => ({lab: dot(k) + esc(k), v: seri((m, i) => f(k, m, AG[i])), ov: seri(m => isOv(k, m)), attr: i => `data-eang="${esc(k)}" data-m="${ms[i]}"`})).filter(o => all || o.v.some(Boolean));
   const beli = [...new Set(S.cic.map(c => c.plid))].map(id => S.pl.find(p => p.id === id)).filter(Boolean).sort((x, y) => x.d < y.d ? -1 : 1).map(p => { const cs = pCic(p.id);
-    return {lab: esc(pName(p)), sub: `${esc(p.p)} · ${dLab(p.d)}`, v: seri((m, i) => cs.filter(c => i ? !c.paid && mk(c.due) === m : c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : c.due <= endOf(m)).reduce((s, c) => s + c.n, 0)), attr: () => `data-goto="${esc(p.p)}"`}; }).filter(o => o.v.some(Boolean));
+    return {lab: esc(pName(p)), sub: `${esc(p.p)} · ${dLab(p.d)}`, v: seri((m, i) => cs.filter(c => c.paid ? S.tx.some(t => t.id === c.txid && mk(t.d) === m) : i ? mk(c.due) === m : c.due <= endOf(m)).reduce((s, c) => s + c.n, 0)), attr: () => `data-goto="${esc(p.p)}"`}; }).filter(o => o.v.some(Boolean));
   const sisa = (rows, tot, lab) => { const v = seri((m, i) => tot[i] - rows.reduce((s, r) => s + r.v[i], 0)); return v.some(Boolean) ? [...rows, {lab, v, attr: () => ''}] : rows; };
   const g = [
     {k: 'pem', c: 'masuk', t: 'Pemasukan', s: 1, v: P.map(r => r.pem), rows: v => sisa([...rutRow('masuk'), ...renRow('masuk')], v, 'Lainnya, sudah dicatat')},
-    {k: 'beban', c: 'keluar', t: 'Beban', s: -1, v: P.map(r => r.beban), rows: v => sisa([...katRow(CAT.keluar, k => Math.max(a.tunai[k] || 0, ang(k, m0) - (a.pl[k] || 0), 0)), ...rutRow('keluar'), ...renRow('keluar')], v, 'Lainnya, sudah dicatat')},
-    {k: 'tab', c: 'tabung', t: 'Tabungan', s: -1, v: P.map(r => r.tab), rows: v => sisa(katRow(CAT.tabung, k => Math.max(a.tab[k] || 0, ang(k, m0)), true), v, 'Lainnya')},
+    {k: 'beban', c: 'keluar', t: 'Beban', s: -1, v: P.map(r => r.beban), rows: v => sisa([...katRow(CAT.keluar, (k, m, a) => Math.max(a.tunai[k] || 0, ang(k, m) - (a.pl[k] || 0), 0)), ...rutRow('keluar'), ...renRow('keluar')], v, 'Lainnya, sudah dicatat')},
+    {k: 'tab', c: 'tabung', t: 'Tabungan', s: -1, v: P.map(r => r.tab), rows: v => sisa(katRow(CAT.tabung, (k, m, a) => Math.max(a.tab[k] || 0, ang(k, m)), true), v, 'Lainnya')},
     {k: 'cic', c: 'paylater', t: 'Cicilan paylater', s: -1, v: P.map(r => r.cic), rows: v => sisa(beli, v, 'Dibayar dari dana paylater')},
     {k: 'sis', c: 'paylater', t: 'Disisihkan untuk paylater', s: -1, v: P.map(r => r.sis), attr: i => `data-esis="${ms[i]}"`}
   ];
@@ -945,11 +1055,11 @@ const renderProj = () => {
 
 const renderRep = () => {
   const m0 = mk(today());
-  const ms = [...new Set([m0, ...S.tx.map(t => mk(t.d))])].sort().reverse();
+  const T = today(), ms = [...new Set([m0, ...S.tx.map(t => mk(t.d))])].filter(m => m <= m0).sort().reverse();
   const cur = $('#lm').value || m0;
   $('#lm').innerHTML = ms.map(m => `<option value="${m}">${mLab(m)}</option>`).join('');
   $('#lm').value = ms.includes(cur) ? cur : ms[0];
-  const m = $('#lm').value, a = agg(m), pr = proj(true).find(r => r.m === m), isNow = m === m0;
+  const m = $('#lm').value, a = agg(m, T), pr = proj(true).find(r => r.m === m), isNow = m === m0;
 
   /* ringkasan: angka yang sama dengan Beranda dan Proyeksi */
   const sumO = o => Object.values(o).reduce((x, y) => x + y, 0);
@@ -971,17 +1081,17 @@ const renderRep = () => {
   const linked = new Set(S.ren.filter(r => r.txid).map(r => r.txid)), sD = sDate();
   const rIn = {}, rOut = {}, rTab = {}, pk = [];
   for (const t of S.tx) {
-    if (mk(t.d) !== m || (t.d < sD && t.t !== 'paylater') || linked.has(t.id) || t.rut) continue;
+    if (mk(t.d) !== m || t.d > T || (t.d < sD && t.t !== 'paylater') || linked.has(t.id) || t.rut) continue;
     if (t.t === 'masuk') rIn[t.k] = (rIn[t.k] || 0) + t.n;
     else if (t.t === 'keluar') { const o = isTab(t.k) ? rTab : rOut; o[t.k] = (o[t.k] || 0) + t.n; }
     else if (t.t === 'paylater' && t.k !== 'Utang awal') rOut[t.k] = (rOut[t.k] || 0) + t.n;
     else if (t.t === 'pakai') pk.push(t);
   }
-  const renRows = j => S.ren.filter(r => r.m === m && r.j === j).map(r => { const t = renTx(r);
-    return {lab: `${esc(r.k)} <span class="tag">rencana</span>`, plan: r.n, real: t ? t.n : 0, note: t ? `terealisasi ${dLab(t.d)}` : 'belum terjadi', col: 'var(--teal)', out: j === 'keluar'}; });
+  const renRows = j => S.ren.filter(r => r.m === m && r.j === j).map(r => { const q = renTx(r), t = q && q.d <= T ? q : null;
+    return {lab: `${esc(r.k)} <span class="tag">rencana</span>`, plan: r.n, real: t ? t.n : 0, note: t ? `terealisasi ${dLab(t.d)}` : q ? `terjadwal ${dLab(q.d)}` : 'belum terjadi', col: 'var(--teal)', out: j === 'keluar'}; });
   const day = +today().slice(8);
   const rutRows = j => S.rut.filter(x => rutJ(x) === j).map(x => {
-    let real = S.tx.filter(t => t.rut === x.id && mk(t.d) === m && t.d >= sD).reduce((s, t) => s + t.n, 0);
+    let real = S.tx.filter(t => t.rut === x.id && mk(t.d) === m && t.d >= sD && t.d <= T).reduce((s, t) => s + t.n, 0);
     if (!real && j === 'masuk' && rIn[rutK(x)]) { real = rIn[rutK(x)]; delete rIn[rutK(x)]; }
     const inSaldo = !real && rutInSaldo(x, m), late = isNow && !real && !inSaldo && +x.tgl <= day;
     return {k: rutK(x), lab: `${esc(x.n)} <span class="tag">rutin</span>`, plan: +x.nom || 0, real, realTxt: inSaldo ? 'saldo awal' : '', note: inSaldo ? 'sudah termasuk saldo awal' : late ? `tgl ${x.tgl} lewat, belum dicatat` : '', out: j === 'keluar'};
@@ -1021,7 +1131,7 @@ const renderSet = () => {
   $('#sw').innerHTML = S.wal.map((w, i) => `<div class="wrow"><input id="wn${i}" data-wn="${i}" value="${esc(w.n)}" aria-label="Nama dompet ${esc(w.n)}${w.j === 'tabungan' ? ' (tabungan)' : ''}"><input inputmode="numeric" id="sw${i}" data-sw="${i}" value="${dots(+w.s || 0)}" placeholder="0" aria-label="Saldo awal ${esc(w.n)}">${wUsed(w.n) ? '<span></span>' : `<button class="x" data-dw="${i}" aria-label="Hapus dompet ${esc(w.n)}">×</button>`}</div>`).join('');
   const cUsed = k => S.tx.some(t => t.k === k || t.kb === k) || +S.ang[k] || Object.values(S.angM).some(o => +o[k]) || S.rut.some(r => rutK(r) === k);
   $('#cats').innerHTML = [['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['tabung', 'Tabungan']].map(([g, l]) => `<div class="cgrp">${l}</div><div>${CAT[g].map((k, i) => `<span class="cchip" style="--c:${catCol(k)}">${esc(k)}${cUsed(k) ? '<span style="width:6px"></span>' : `<button data-dcat="${g}:${i}" aria-label="Hapus kategori ${esc(k)}">×</button>`}</span>`).join('')}</div>`).join('');
-  $('#ang').innerHTML = [...CAT.keluar, ...CAT.tabung].map((k, i) => `<span>${esc(k)}${isTab(k) ? ' <span class="small mute">(tabungan)</span>' : ''}</span><input inputmode="numeric" id="an${i}" data-ang="${esc(k)}" value="${dots(ang(k))}" placeholder="0">`).join('');
+  $('#ang').innerHTML = [...CAT.keluar, ...CAT.tabung].map((k, i) => `<span>${esc(k)}${isTab(k) ? ' <span class="small mute">(tabungan)</span>' : ''}</span><input inputmode="numeric" id="an${i}" data-ang="${esc(k)}" value="${dots(ang(k))}" placeholder="0" aria-label="Anggaran ${esc(k)}">`).join('');
   $('#rut').innerHTML = S.rut.map((r, i) => { const j = rutJ(r), ks = j === 'keluar' ? [...CAT.keluar, ...CAT.tabung] : CAT.masuk;
     return `<div class="rutc"><label>Nama<input id="rn${i}" data-rut="${i}" data-f="n" value="${esc(r.n)}"></label>
       <label>Jenis<select id="rj${i}" data-rut="${i}" data-f="j"><option value="masuk" ${j === 'masuk' ? 'selected' : ''}>Pemasukan</option><option value="keluar" ${j === 'keluar' ? 'selected' : ''}>Pengeluaran</option></select></label>
@@ -1030,7 +1140,7 @@ const renderSet = () => {
       <label>Tanggal<input id="rt${i}" data-rut="${i}" data-f="tgl" inputmode="numeric" value="${r.tgl}"></label>
       <button class="x" data-drut="${i}" aria-label="Hapus ${esc(r.n)}" style="align-self:end">×</button></div>`; }).join('');
   drawOB();
-  $('#plp').innerHTML = S.plp.map((p, i) => `<b class="plpN">${esc(p.n)}</b>${S.cic.some(c => c.p === p.n) ? '<span></span>' : `<button class="x" data-dplp="${i}" aria-label="Hapus ${esc(p.n)}">×</button>`}<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}"><span class="bngA">${esc(p.n)}, bunga per bulan (%)</span><div class="bngG">${BT.map(t => `<label>${t} bulan<input inputmode="decimal" maxlength="6" data-bng="${i}:${t}" id="bg${i}_${t}" value="${pctS(bungaOf(p.n, t))}"></label>`).join('')}</div>`).join('');
+  $('#plp').innerHTML = S.plp.map((p, i) => `<b class="plpN">${esc(p.n)}</b>${S.cic.some(c => c.p === p.n) ? '<span></span>' : `<button class="x" data-dplp="${i}" aria-label="Hapus ${esc(p.n)}">×</button>`}<span>${esc(p.n)}, tanggal jatuh tempo</span><input inputmode="numeric" id="pd${i}" data-plp="${i}" value="${p.due}" aria-label="${esc(p.n)}, tanggal jatuh tempo"><span>${esc(p.n)}, masuk tagihan berikutnya mulai tanggal</span><input inputmode="numeric" id="pc${i}" data-cut="${i}" value="${cutOf(p.n)}" aria-label="${esc(p.n)}, masuk tagihan berikutnya mulai tanggal"><span class="bngA">${esc(p.n)}, bunga per bulan (%)</span><div class="bngG">${BT.map(t => `<label>${t} bulan<input inputmode="decimal" maxlength="6" data-bng="${i}:${t}" id="bg${i}_${t}" value="${pctS(bungaOf(p.n, t))}"></label>`).join('')}</div>`).join('');
 };
 
 const ROUTES = ['beranda','proyeksi','paylater','laporan','atur','versi'];
@@ -1055,13 +1165,16 @@ const render = () => {
 
 /* ---------- undo + toast ---------- */
 let undoSnap = null, toastT;
-const commit = (msg, before) => {
-  undoSnap = before; simpanMulus(before);
-  $('#toastT').textContent = msg; $('#toast').classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 5000);
+let toastAct = null;
+const pesan = (msg, btn, act, ms = 5000, cek = false) => {
+  $('#toastT').textContent = msg; $('#undo').textContent = btn || ''; $('#undo').hidden = !btn; toastAct = act;
+  $('#toast').classList.toggle('info', !cek); $('#toast').classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), ms);
 };
+const batalkan = () => { if (undoSnap) { S = JSON.parse(undoSnap); CAT = S.cats; undoSnap = null; simpanMulus(); } };
+const commit = (msg, before) => { undoSnap = before; simpanMulus(before); pesan(msg, 'Batalkan', batalkan, 5000, true); };
 const snap = () => JSON.stringify(S);
-$('#undo').addEventListener('click', () => { if (undoSnap) { S = JSON.parse(undoSnap); CAT = S.cats; undoSnap = null; simpanMulus(); } $('#toast').classList.remove('on'); });
+$('#undo').addEventListener('click', () => { const f = toastAct; toastAct = null; $('#toast').classList.remove('on'); if (f) f(); });
 
 /* ---------- form catat ---------- */
 const F = {t:'keluar', k:''};
@@ -1073,9 +1186,9 @@ const renChips = () => {
   if (F.t !== 'keluar' && F.t !== 'masuk') return '';
   const m0 = mk(today());
   const open = S.ren.filter(r => r.j === F.t && ((!r.txid && r.m <= m0) || (F.edit && r.txid === F.edit))).sort((a, b) => a.m < b.m ? -1 : 1);
-  const ruts = S.rut.filter(x => rutJ(x) === F.t && (F.rut === x.id || (!rutReal(x, m0) && !rutInSaldo(x, m0))));
+  const ruts = S.rut.filter(x => rutJ(x) === F.t && (F.rut === x.id || rutTunggu(x, m0) > 0));
   if (!open.length && !ruts.length) return '';
-  return `<p class="hint" style="margin:12px 0 0">Dari rutin atau rencana? Ketuk supaya tercatat sebagai realisasinya.</p><div class="chips" style="margin-top:6px">${ruts.map(x => `<button type="button" data-rutl="${x.id}" aria-pressed="${F.rut === x.id}" style="--c:${catCol(rutK(x))}">Rutin: ${esc(x.n)} · ${rp(x.nom)}</button>`).join('')}${open.map(r => `<button type="button" data-ren="${r.id}" aria-pressed="${F.rid === r.id}" style="--c:var(--teal)">${esc(r.k)} · ${rp(r.n)}</button>`).join('')}</div>`;
+  return `<p class="hint" style="margin:12px 0 0">Dari rutin atau rencana? Ketuk supaya tercatat sebagai realisasinya.</p><div class="chips" style="margin-top:6px">${ruts.map(x => `<button type="button" data-rutl="${x.id}" aria-pressed="${F.rut === x.id}" style="--c:${catCol(rutK(x))}">Rutin: ${esc(x.n)} · ${rp(rutTunggu(x, m0) || x.nom)}</button>`).join('')}${open.map(r => `<button type="button" data-ren="${r.id}" aria-pressed="${F.rid === r.id}" style="--c:var(--teal)">${esc(r.k)} · ${rp(r.n)}</button>`).join('')}</div>`;
 };
 const drawForm = () => {
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === F.t));
@@ -1120,8 +1233,10 @@ const prevPL = () => {
   }
   el.textContent = `${t}× ${rp(Math.floor(n / t) + fee)} per bulan, mulai ${dueOf(p.n)} ${mLab(first)}. ${cutNote(p.n)}`;
 };
+let F0 = '', Fok = true;
+const isiF = () => JSON.stringify([F.t, F.k, F.rid, F.rut, F.bOn && F.fee, $('#amt').value, $('#fd').value, $('#fk').value, [...document.querySelectorAll('#fbody select')].map(e => e.value)]);
 const openForm = () => {
-  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, bt: false, bOn: false, rate: 0, bm: 'p', rid: '', rut: '', edit: '', w: '', w2: '', p: '', first: '', fq: false});
+  Object.assign(F, {t: 'keluar', k: '', tenor: 1, fee: 0, bt: false, bOn: false, rate: 0, bm: 'p', rid: '', rut: '', edit: '', w: '', w2: '', p: '', first: '', fq: false, tanya: 0}); Fok = false; queueMicrotask(() => { F0 = isiF(); });
   $('#sheetH').textContent = 'Catat'; $('#fsave').textContent = 'Simpan'; $('#fdel').hidden = true; $('#fmsg').textContent = '';
   $('#amt').value = ''; $('#fd').value = today(); $('#fk').value = '';
   $('#toast').classList.remove('on');
@@ -1135,7 +1250,7 @@ $('#fbody').addEventListener('click', e => {
   const ub = e.target.closest('[data-rutl]');
   if (ub) {
     const x = S.rut.find(y => y.id === ub.dataset.rutl);
-    if (F.rut === x.id) F.rut = ''; else { F.rut = x.id; F.rid = ''; $('#amt').value = 'Rp' + dots(+x.nom || 0); if (!$('#fk').value) $('#fk').value = x.n; if ([...CAT[F.t], ...CAT.tabung].includes(rutK(x))) F.k = rutK(x); }
+    if (F.rut === x.id) F.rut = ''; else { F.rut = x.id; F.rid = ''; $('#amt').value = 'Rp' + dots(rutTunggu(x, mk(today())) || +x.nom || 0); if (!$('#fk').value) $('#fk').value = x.n; if ([...CAT[F.t], ...CAT.tabung].includes(rutK(x))) F.k = rutK(x); }
     drawForm(); return;
   }
   const rb = e.target.closest('[data-ren]');
@@ -1200,6 +1315,15 @@ $('#fsave').addEventListener('click', () => {
   if (F.t !== 'transfer' && !F.k) { $('.chips button')?.focus(); $('#fprev') ? ($('#fprev').textContent = 'Pilih kategori dulu.') : null; if (!$('#fprev')) { const p = document.createElement('p'); p.className = 'hint neg'; p.textContent = 'Pilih kategori dulu.'; $('#fbody').append(p); } return; }
   const old = F.edit ? S.tx.find(x => x.id === F.edit) : null, say = m => { $('#fmsg').textContent = m; };
   if (F.edit && !old) { say('Transaksi ini sudah tidak ada.'); return; }
+  if (F.t === 'keluar' && !old && !F.rut && !F.rid && !F.tanya) {
+    /* pembayaran rutin yang lupa ditandai akan terhitung dua kali di proyeksi, jadi ditanyakan dulu */
+    const x = S.rut.find(x => rutJ(x) === 'keluar' && rutTunggu(x, mk(d)) > 0 && ((rutK(x) === F.k && n >= .7 * x.nom && n <= 1.3 * x.nom) || (ket && ket.toLowerCase() === x.n.trim().toLowerCase())));
+    if (x) {
+      const lanjut = r => { F.tanya = 1; F.rut = r; $('#fsave').click(); };
+      openDlg(`Ini ${x.n} yang rutin?`, `<p>${esc(x.n)} ${rp(rutTunggu(x, mk(d)))} masih ditunggu di proyeksi ${mLab(mk(d))}. Kalau ini pembayarannya, pilih Ya supaya tidak terhitung dua kali.</p><button class="btn-s" id="bukanR">Bukan, catat biasa</button>`, `Ya, ini ${x.n}`, () => { setTimeout(() => lanjut(x.id)); });
+      $('#bukanR').addEventListener('click', () => { closeDlg(); setTimeout(() => lanjut('')); }); return;
+    }
+  }
   const before = snap(), bad = guard(), at = old ? old.at : Date.now(), id = old ? old.id : uid();
   let nx, pl, cics, oldPl = old && old.t === 'paylater' ? S.pl.find(x => x.id === old.plid) : null;
   if (F.t === 'keluar' || F.t === 'masuk') {
@@ -1224,7 +1348,8 @@ $('#fsave').addEventListener('click', () => {
   if (old) S.ren.forEach(r => { if (r.txid === id) delete r.txid; });
   const rr = F.rid && (F.t === 'keluar' || F.t === 'masuk') && S.ren.find(x => x.id === F.rid); if (rr) rr.txid = id;
   const no = old && bad(); if (no) { restore(before); say(no); return; }
-  const pre = nx.t !== 'paylater' && nx.d < sDate() ? '. Tanggalnya sebelum saldo awal, jadi saldo dompet tidak berubah' : '';
+  const pre = nx.t !== 'paylater' && nx.d < sDate() ? '. Tanggalnya sebelum saldo awal, jadi saldo dompet tidak berubah' : nx.t !== 'paylater' && nx.d > today() ? `. Saldo dompet baru berubah ${dLab(nx.d)}` : '';
+  Fok = true;
   if (old) { $('#sheet').classList.remove('on'); commit('Perubahan tersimpan' + pre, before); return; }
   $('#sheet').classList.remove('on');
   commit(`${rp(n)} tersimpan${pre}`, before);
@@ -1295,12 +1420,32 @@ const rutDlg = i => {
   openDlg(`${r.n} (${rutJ(r) === 'keluar' ? 'pengeluaran' : 'pemasukan'} rutin)`,
     `<p class="small mute">Nominal ini berlaku tiap bulan. Untuk tambahan di satu bulan saja, pakai rencana sekali.</p>
      <label class="f1">Nominal per bulan<input id="dr" inputmode="numeric" value="${dots(r.nom)}"></label>`,
-    'Simpan', () => { const before = snap(); r.nom = num($('#dr').value); commit(`${r.n} diubah`, before); });
+    'Simpan', () => { const before = snap(), q = S.rut.find(x => x.id === r.id); if (!q) return; q.nom = num($('#dr').value); commit(`${q.n} diubah`, before); });
   money('#dr');
 };
 $('#dlgOk').addEventListener('click', () => { if (dlgAct && dlgAct() !== false) $('#dlg').classList.remove('on'); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.ov').classList.remove('on')));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on')); });
+/* jendela: yang paling atas dulu yang ditutup, halaman di belakangnya tidak bisa difokus */
+const ovAtas = () => [...document.querySelectorAll('.ov.on')].pop() || null;
+let ovKini = null, fokusLama = null, formBuka = false;
+const aturOv = () => {
+  const top = ovAtas(), buka = $('#sheet').classList.contains('on');
+  if (formBuka && !buka && !Fok && F0 && isiF() !== F0 && (F.edit || num($('#amt').value) || $('#fk').value.trim())) pesan(F.edit ? 'Perubahan belum disimpan' : 'Isian belum disimpan', 'Lanjutkan', () => $('#sheet').classList.add('on'), 10000);
+  formBuka = buka;
+  if (top === ovKini) return;
+  if (!ovKini) fokusLama = document.activeElement;
+  ovKini = top;
+  for (const e of document.body.children) if (e.id !== 'toast' && !/^(SCRIPT|STYLE)$/.test(e.tagName)) e.inert = !!top && e !== top;
+  if (top) setTimeout(() => { if (ovKini === top && !top.contains(document.activeElement)) top.querySelector('.panel').focus({preventScroll: true}); }, 60);
+  /* ditunda sebentar: Enter yang ditekan berulang jangan sampai menekan tombol pembuka form lagi */
+  else { const f = fokusLama; setTimeout(() => { if (!ovKini && f && f.isConnected && (!document.activeElement || document.activeElement === document.body)) f.focus({preventScroll: true}); }, 600); }
+};
+document.querySelectorAll('.ov').forEach(o => { o.querySelector('.panel').tabIndex = -1; new MutationObserver(aturOv).observe(o, {attributes: true, attributeFilter: ['class']}); });
+document.addEventListener('keydown', e => {
+  const o = ovAtas(); if (!o) return;
+  if (e.key === 'Escape') { o.classList.remove('on'); return; }
+  if (e.key === 'Enter' && !e.isComposing && !e.repeat && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && o.contains(e.target)) { e.preventDefault(); (o.id === 'sheet' ? $('#fsave') : $('#dlgOk')).click(); }
+});
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
@@ -1338,15 +1483,21 @@ document.addEventListener('click', e => {
     const c = S.cic.find(y => y.id === t.dataset.pay);
     const R = resBal(), resW = S.defW._sisih;
     openDlg(`Bayar ${c.p} ${c.ke}/${c.of}`, `<p>${rp(c.n)}, jatuh tempo ${dLab(c.due)} ${c.due.slice(0, 4)}.</p><label class="f1">${R ? 'Kekurangannya dari dompet' : 'Bayar dari dompet'}<select id="payW">${walOpts(resW || S.defW._last || 'Jago')}</select></label>${R ? `<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px"><input type="checkbox" id="payRes" checked style="width:22px;min-height:22px"> Ambil dari dana paylater (tersedia ${rp(R)})</label>` : ''}`, 'Tandai sudah dibayar', () => {
-      const before = snap(), id = uid(), res = $('#payRes')?.checked ? Math.min(c.n, R) : 0;
+      const before = snap(), id = uid(), c = S.cic.find(y => y.id === t.dataset.pay), res = $('#payRes')?.checked ? Math.min(c ? c.n : 0, resBal()) : 0;
+      if (!c || c.paid) { pesan('Cicilan ini sudah tercatat dibayar.'); return; }
       S.tx.push({id, t:'bayar', d:today(), n:c.n, w:$('#payW').value, k:'Bayar ' + c.p, cid:c.id, ket:`Cicilan ${c.ke}/${c.of} ${c.p}`, at:Date.now(), ...(res ? {res} : {})});
       c.paid = true; c.txid = id; commit('Cicilan dibayar', before);
     });
     return;
   }
+  if (t.dataset.susul) {
+    const x = S.rut[+t.dataset.i], m0 = mk(today()), ya = t.dataset.susul === '1', before = snap(), k = rutKur(x, m0);
+    S.defW._sisa = {...Object.fromEntries(Object.entries(S.defW._sisa || {}).filter(([q]) => q.slice(0, 7) >= m0)), [m0 + '|' + x.id]: ya ? 1 : 0};
+    commit(ya ? `Sisa ${x.n} ${rp(k)} dihitung di proyeksi` : `${x.n} bulan ini dianggap sudah lengkap`, before); return;
+  }
   if (t.dataset.rutcat) {
     const x = S.rut[+t.dataset.rutcat]; openForm();
-    F.t = rutJ(x); F.rut = x.id; F.k = [...CAT[F.t], ...(F.t === 'keluar' ? CAT.tabung : [])].includes(rutK(x)) ? rutK(x) : ''; $('#amt').value = 'Rp' + dots(+x.nom || 0); $('#fk').value = x.n; drawForm();
+    F.t = rutJ(x); F.rut = x.id; F.k = [...CAT[F.t], ...(F.t === 'keluar' ? CAT.tabung : [])].includes(rutK(x)) ? rutK(x) : ''; $('#amt').value = 'Rp' + dots(rutTunggu(x, mk(today())) || +x.nom || 0); $('#fk').value = x.n; drawForm();
     return;
   }
   if (t.dataset.real) {
@@ -1386,7 +1537,7 @@ document.addEventListener('click', e => {
     const w = t.dataset.rec, cur = wBal(w);
     openDlg(`Cocokkan ${w}`, `<p class="mute">Saldo di aplikasi ${rp(cur)}. Ketik saldo yang tertera di ${esc(w)} sekarang.</p><label class="f1">Saldo asli<input id="recV" inputmode="numeric" placeholder="Rp0"></label>`, 'Simpan koreksi', () => {
       const v = $('#recV').value.trim(); if (!v) return false;
-      const real = (v.startsWith('-') || v.startsWith('−') ? -1 : 1) * num(v), diff = real - cur;
+      const real = (v.startsWith('-') || v.startsWith('−') ? -1 : 1) * num(v), diff = real - wBal(w);
       if (!diff) return true;
       const before = snap(); S.tx.push({id:uid(), t:'koreksi', d:today(), n:diff, w, at:Date.now()}); commit(`Koreksi ${rp(diff)} dicatat`, before);
     });
@@ -1551,7 +1702,7 @@ const setCic = (plid, cics) => {
 const delPl = plid => { const ids = new Set(S.cic.filter(c => c.plid === plid && c.txid).map(c => c.txid)); S.tx = S.tx.filter(t => t.plid !== plid && !ids.has(t.id)); S.cic = S.cic.filter(c => c.plid !== plid); S.pl = S.pl.filter(p => p.id !== plid); };
 const delTx = id => {
   const x = S.tx.find(y => y.id === id); if (!x) return;
-  document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on'));
+  Fok = true; document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on'));
   if (x.t === 'paylater') { askDelPl(x.plid); return; }
   const before = snap(), bad = guard();
   S.tx = S.tx.filter(y => y.id !== id);
@@ -1573,7 +1724,8 @@ const jadDlg = plid => {
     ${awal ? `<div class="g2" style="margin:0 0 12px"><label>Penyedia<select id="jP">${S.plp.map(p => `<option ${p.n === pl.p ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label><label>Keterangan<input id="jK" value="${esc(b?.ket || '')}"></label></div>` : ''}
     <div id="jR"></div>${awal ? '<button class="btn-s" id="jAdd">+ Bulan berikutnya</button>' : ''}<p class="small" id="jT"></p><p class="small neg" id="dE" role="alert"></p>`, 'Simpan', () => {
       if (!R.length || R.some(r => !r.paid && (!r.n || !/^\d{4}-\d\d-\d\d$/.test(r.due)))) return dlgErr('Isi tanggal dan nominal semua cicilan.');
-      const before = snap(), q = S.pl.find(p => p.id === plid), x = pBuy(q);
+      const q = S.pl.find(p => p.id === plid); if (!q) return dlgErr('Belanja ini sudah dihapus di perangkat lain.');
+      const before = snap(), x = pBuy(q);
       if (awal) { q.p = $('#jP').value; if (x) { x.pl = q.p; x.ket = $('#jK').value.trim(); } R.sort((a, b) => a.due < b.due ? -1 : 1).forEach((r, i) => { r.ke = i + 1; r.of = R.length; r.p = q.p; }); }
       setCic(plid, R); if (!awal) setMan(plid, mk(pCic(plid)[0].due) !== firstM(q.p, q.d)); commit('Jadwal cicilan diubah', before);
     });
@@ -1604,7 +1756,9 @@ const editTx = id => {
   if (!body) return;
   openDlg({bayar: 'Ubah pembayaran', sisih: 'Ubah sisihan', koreksi: 'Ubah koreksi saldo', pakai: 'Ubah pemakaian tabungan'}[x.t], body() + `<p class="small neg" id="dE" role="alert"></p><button class="btn-s danger" data-del="${id}">${x.t === 'bayar' ? 'Batalkan pembayaran' : 'Hapus'}</button>`, 'Simpan perubahan', () => {
     const n = num($('#eN').value), d = $('#eD').value, t = S.tx.find(y => y.id === id);
+    if (!t) return dlgErr('Transaksi ini sudah dihapus di perangkat lain.');
     if (!n || !d) return dlgErr('Isi nominal dan tanggalnya.');
+    if (d > today() && d > x.d) return dlgErr('Tanggalnya belum terjadi. Isi paling lambat hari ini.');
     const res = x.t === 'bayar' ? num($('#eR').value) : 0;
     if (res > n) return dlgErr('Dana paylater yang dipakai lebih besar dari yang dibayar.');
     if (res > room) return dlgErr(`Dana paylater yang bisa dipakai hanya ${rp(room)}.`);
@@ -1620,7 +1774,7 @@ const editTx = id => {
 };
 
 /* ---------- riwayat versi ---------- */
-const RIWAYAT = {"terbaru":"1.11","versi":[{"v":"1.11","tgl":"2026-12-29","judul":"Kas awal per bulan","ubah":[["baru","Kas awal tiap bulan di Proyeksi bisa memakai sisa bulan sebelumnya atau mulai dari 0."],["baru","Tombol untuk mengubah kas awal semua bulan sekaligus."]]},{"v":"1.10","tgl":"2026-12-29","judul":"Bunga paylater","ubah":[["baru","Pilihan Tanpa bunga atau Pakai bunga saat mencatat belanja paylater. Bisa diisi persen atau rupiahnya."],["baru","Bunga awal per penyedia dan tenor bisa diatur di Atur, lengkap dengan penjelasan cara hitungnya."],["baru","Panel Bunga paylater menunjukkan bunga yang sudah dan masih akan dibayar."]]},{"v":"1.9","tgl":"2026-12-28","judul":"Nama baru: Cakeu Sehat","ubah":[["ubah","Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."]]},{"v":"1.8","tgl":"2026-12-24","judul":"Siap untuk pengguna baru","ubah":[["baru","Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."],["baru","Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."],["baru","Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."],["baru","Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."]]},{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
+const RIWAYAT = {"terbaru":"1.12","versi":[{"v":"1.12","tgl":"2026-12-29","judul":"Perbaikan hasil audit","ubah":[["perbaikan","Penulisan ke spreadsheet tidak lagi mengosongkan tabel lebih dulu, jadi catatan lama aman kalau Google gagal di tengah jalan. Tabel juga bisa lebih dari 1.000 baris."],["perbaikan","HP dan laptop tidak lagi saling menimpa. Sebelum menyimpan, perubahan dari perangkat lain digabungkan dulu, dan cicilan yang sama tidak bisa tercatat dibayar dua kali."],["perbaikan","Menempel nominal seperti Rp15.000,00 sekarang terbaca lima belas ribu."],["perbaikan","Membuka berkas lain di alamat aplikasi tidak lagi mengganti tampilan yang dipakai saat offline."],["perbaikan","Transaksi bertanggal nanti ikut dihitung di Proyeksi."],["perbaikan","Dua tab yang sama-sama offline tidak lagi menghilangkan catatan."],["perbaikan","Teks dan tombol yang kurang jelas dibuat lebih kontras, dan semua kolom di Atur terbaca oleh pembaca layar."],["baru","Pemasukan atau tagihan rutin yang baru sebagian bisa ditandai menyusul, dan sisanya dihitung di Proyeksi."],["baru","Aplikasi bertanya kalau pengeluaran yang dicatat tampaknya tagihan rutin, supaya tidak terhitung dua kali."],["baru","Isian yang belum disimpan bisa dilanjutkan setelah form tertutup, dan tombol Enter langsung menyimpan."],["ubah","Perubahan di Atur, termasuk tanggal saldo awal, bisa dibatalkan."],["ubah","Halaman yang dibiarkan terbuka memuat catatan dari perangkat lain tiap sekitar dua menit."],["ubah","Daftar kategori ikut disimpan di spreadsheet."]]},{"v":"1.11","tgl":"2026-12-29","judul":"Kas awal per bulan","ubah":[["baru","Kas awal tiap bulan di Proyeksi bisa memakai sisa bulan sebelumnya atau mulai dari 0."],["baru","Tombol untuk mengubah kas awal semua bulan sekaligus."]]},{"v":"1.10","tgl":"2026-12-29","judul":"Bunga paylater","ubah":[["baru","Pilihan Tanpa bunga atau Pakai bunga saat mencatat belanja paylater. Bisa diisi persen atau rupiahnya."],["baru","Bunga awal per penyedia dan tenor bisa diatur di Atur, lengkap dengan penjelasan cara hitungnya."],["baru","Panel Bunga paylater menunjukkan bunga yang sudah dan masih akan dibayar."]]},{"v":"1.9","tgl":"2026-12-28","judul":"Nama baru: Cakeu Sehat","ubah":[["ubah","Nama aplikasi berubah dari Catatan uang menjadi Cakeu Sehat, singkatan dari Catatan Keuangan Sehat. Alamat dan datanya tetap sama."]]},{"v":"1.8","tgl":"2026-12-24","judul":"Siap untuk pengguna baru","ubah":[["baru","Panduan membuat spreadsheet sendiri di halaman sambungan, lengkap dengan tombol salin kode."],["baru","Pengisian awal lima langkah untuk dompet, tagihan rutin, anggaran, dan paylater."],["baru","Penyedia paylater bisa ditambah dan dihapus di Atur. Tab Paylater disembunyikan kalau tidak dipakai."],["baru","Aplikasi bisa memberi tahu kalau kode Apps Script perlu diperbarui."]]},{"v":"1.7","tgl":"2026-12-24","judul":"Batang mendatar dan buka semua","ubah":[["baru","Tombol untuk membuka atau menutup semua hari di daftar transaksi. Pilihannya ikut terbawa saat ganti bulan."],["ubah","Batang kas akhir di Proyeksi menjadi mendatar supaya tabelnya lebih pendek."]]},{"v":"1.6","tgl":"2026-12-24","judul":"Animasi tombol","ubah":[["baru","Tombol memberi respons saat dipencet, dan bergoyang kalau isian belum lengkap."],["baru","Setelah menyimpan, angka berjalan ke nilai barunya dan transaksi yang berubah disorot."],["baru","Pindah halaman, buka tutup rincian, form, dan ganti tema bergerak halus."],["ubah","Animasi mati sendiri kalau perangkat diatur untuk mengurangi gerakan."],["perbaikan","Ketuk ganda di tombol Simpan tidak lagi menekan menu di balik form."]]},{"v":"1.5","tgl":"2026-12-24","judul":"Riwayat versi","ubah":[["baru","Halaman Riwayat versi, dibuka dari tulisan versi di bagian bawah tiap halaman."],["baru","Aplikasi memberi tahu kalau ada versi yang lebih baru dari yang terpasang."]]},{"v":"1.4","tgl":"2026-12-24","judul":"Proyeksi mendatar","ubah":[["ubah","Proyeksi 6 bulan menjadi tabel: bulan berjajar ke samping, komponennya ke bawah."],["baru","Selisih naik, turun, atau tetap dari bulan sebelumnya."],["baru","Anggaran per bulan bisa diubah langsung dari tabel."]]},{"v":"1.3","tgl":"2026-12-24","judul":"Siklus tagihan paylater","ubah":[["baru","Cicilan pertama mengikuti tanggal tagihan SPayLater dan GoPayLater, dan bisa diganti sendiri."],["baru","Tab Paylater menandai belanja yang jadwalnya belum sesuai aturan tagihan."],["perbaikan","Pemasukan rutin tidak lagi terhitung dua kali saat tanggal belanja paylater dimundurkan."],["perbaikan","Laporan selalu terbuka di bulan berjalan."]]},{"v":"1.2","tgl":"2026-12-24","judul":"Ubah transaksi dan tab Paylater","ubah":[["baru","Semua jenis transaksi bisa diubah setelah dicatat, termasuk jenisnya."],["baru","Tab Paylater: sisa utang, tagihan per bulan, kategori belanja, jadwal, dan riwayat pembayaran."],["ubah","Di HP, tombol hapus pindah ke dalam form ubah."],["perbaikan","Menu di header tidak lagi berdempetan di jendela sempit."],["perbaikan","Angka di kotak Dana paylater tidak lagi keluar dari kotaknya."],["perbaikan","Pilihan penyedia paylater tidak lagi kembali ke SPayLater saat kategori diganti."]]},{"v":"1.1","tgl":"2026-12-23","judul":"Tampilan baru","ubah":[["baru","Transaksi disusun per bulan dan per hari, lengkap dengan ringkasan dan saringan."],["ubah","Header tetap terlihat saat halaman digulir."],["ubah","Tiap bagian punya warna sendiri."],["ubah","Dashboard dihapus."]]},{"v":"1.0","tgl":"2026-12-23","judul":"Versi GitHub pertama","ubah":[["baru","Bisa dipasang seperti aplikasi di HP dan laptop."],["baru","Bisa mencatat saat offline, lalu terkirim sendiri saat tersambung lagi."],["baru","Sambungan ke spreadsheet memakai kunci, dan bisa dipindah ke perangkat lain lewat QR."],["perbaikan","Kategori yang ditambah setelah menekan Batalkan kini tersimpan."]]},{"v":"0.9","tgl":"2026-12-20","judul":"Versi Apps Script","ubah":[["baru","Pencatatan, dompet, anggaran, dan proyeksi 6 bulan dengan data di Google Sheets."],["baru","Paylater, dana yang disisihkan, dan rencana sekali."],["baru","Laporan, warna kategori, dan mode gelap."]]}],"rencana":[{"judul":"Belanja barang","status":"Ditunda","ket":"Merencanakan pembelian dan melihat dampaknya ke kas. Contohnya sudah pernah dibuat, belum dipasang."}]};
 const VERSI = RIWAYAT.terbaru;
 const vJ = {baru: 'Baru', ubah: 'Perubahan', perbaikan: 'Perbaikan'};
 let vF = '', vBaru = null, vCek = 'belum';
@@ -1708,7 +1862,7 @@ const awCek = i => {
 const awSelesai = ke => {
   const T = today(), m0 = mk(T), hari = +T.slice(8), akhir = +endOf(m0).slice(8), ang0 = {}, bln = {};
   for (const k of [...A.cats.keluar, ...A.cats.tabung]) if (+A.ang[k]) { ang0[k] = +A.ang[k]; if (hari > 1) bln[k] = Math.ceil(A.ang[k] * (akhir - hari + 1) / akhir / 1000) * 1000; }
-  Object.assign(S, {wal: A.wal.map(w => ({n: w.n, j: 'kas', s: +w.s || 0})), plp: A.plp.map(p => ({n: p.n, due: +p.due})), cats: A.cats, ang: ang0, angM: Object.keys(bln).length ? {[m0]: bln} : {}, defW: {}, sisM: {}, sDate: T, buf: 0,
+  Object.assign(S, {wal: A.wal.map(w => ({n: w.n, j: 'kas', s: +w.s || 0})), plp: A.plp.map(p => ({n: p.n, due: +p.due})), cats: A.cats, ang: ang0, angM: Object.keys(bln).length ? {[m0]: bln} : {}, defW: {_kat: 1}, sisM: {}, sDate: T, buf: 0,
     rut: A.rut.filter(r => r.n.trim() && r.nom).map(r => ({id: uid(), n: r.n.trim(), nom: r.nom, tgl: +r.tgl, j: r.j, k: r.k}))});
   CAT = S.cats; txM = ''; awTutup(); save();
   if (location.hash.slice(1) !== ke) location.hash = ke;
@@ -1760,7 +1914,14 @@ $('#plp').addEventListener('click', e => { const b = e.target.closest('[data-dpl
 
 /* ---------- pengaturan ---------- */
 const setTimer = {};
-const later = (key, fn) => { clearTimeout(setTimer[key]); setTimer[key] = setTimeout(() => { fn(); save(); renderHome(); }, 400); };
+let laterKey = '';
+const later = (key, fn) => { clearTimeout(setTimer[key]); setTimer[key] = setTimeout(() => {
+  const before = snap(); fn(); if (snap() === before) return;
+  /* ketikan beruntun di kolom yang sama dibatalkan sekaligus */
+  if (!(laterKey === key && undoSnap && toastAct === batalkan && $('#toast').classList.contains('on'))) undoSnap = before;
+  laterKey = key; save(); renderHome(); pesan('Pengaturan disimpan', 'Batalkan', batalkan, 5000, true);
+}, 400); };
+$('#sDate').addEventListener('blur', e => { e.target.value = sDate(); });
 $('#v-atur').addEventListener('input', e => {
   const el = e.target;
   if (el.inputMode === 'numeric' && !el.dataset.plp && el.dataset.f !== 'tgl') { const n = num(el.value); el.value = dots(n); }
@@ -1770,7 +1931,7 @@ $('#v-atur').addEventListener('input', e => {
   if (el.dataset.plp) later('p' + el.dataset.plp, () => { const p = S.plp[+el.dataset.plp]; p.due = Math.min(28, Math.max(1, num(el.value) || 1)); $('#pc' + el.dataset.plp).value = cutOf(p.n); });
   if (el.dataset.bng) later('b' + el.dataset.bng, () => { const [i, t] = el.dataset.bng.split(':'), p = S.plp[+i].n, v = persen(el.value), o = {...S.defW._bunga}, q = {...o[p]}; if (v === bDef(p, +t)) delete q[t]; else q[t] = v; if (Object.keys(q).length) o[p] = q; else delete o[p]; S.defW._bunga = o; });
   if (el.dataset.cut) later('c' + el.dataset.cut, () => { const p = S.plp[+el.dataset.cut].n, v = Math.min(31, num(el.value)), o = {...S.defW._cut}; if (v && v !== cutDef(p)) o[p] = v; else delete o[p]; S.defW._cut = o; });
-  if (el.dataset.rut && (el.dataset.f === 'j' || el.dataset.f === 'k')) { const r = S.rut[+el.dataset.rut]; r[el.dataset.f] = el.value; if (el.dataset.f === 'j') r.k = ''; save(); renderSet(); renderHome(); return; }
+  if (el.dataset.rut && (el.dataset.f === 'j' || el.dataset.f === 'k')) { const r = S.rut[+el.dataset.rut]; r[el.dataset.f] = el.value; if (el.dataset.f === 'j') r.k = ''; save(); renderSet(); renderHome(); $('#' + el.id)?.focus(); return; }
   if (el.dataset.rut) later('r' + el.dataset.rut + el.dataset.f, () => { const r = S.rut[+el.dataset.rut]; if (el.dataset.f === 'n') r.n = el.value; else if (el.dataset.f === 'nom') r.nom = num(el.value); else r.tgl = Math.min(28, Math.max(1, num(el.value) || 1)); });
 });
 /* ---------- tagihan paylater yang sudah berjalan ---------- */
@@ -1783,7 +1944,7 @@ const drawOB = () => {
   if (cur) $('#obP').value = cur;
   $('#obRows').innerHTML = OB.map((r, i) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.5em;gap:8px;margin-bottom:8px">
     <input type="month" id="obm${i}" data-ob="${i}" data-f="m" value="${r.m}" aria-label="Bulan jatuh tempo">
-    <input id="obn${i}" data-ob="${i}" data-f="n" value="${dots(r.n)}" placeholder="Rp0" aria-label="Nominal tagihan">
+    <input id="obn${i}" inputmode="numeric" data-ob="${i}" data-f="n" value="${dots(r.n)}" placeholder="Rp0" aria-label="Nominal tagihan">
     <button class="x" data-obdel="${i}" aria-label="Hapus baris">×</button></div>`).join('');
 };
 $('#obRows').addEventListener('input', e => {
@@ -1807,7 +1968,10 @@ $('#obSave').addEventListener('click', () => {
 $('#addRut').addEventListener('click', () => { S.rut.push({id:uid(), n:'Rutin baru', j:'keluar', k:'', nom:0, tgl:1}); save(); renderSet(); });
 $('#v-atur').addEventListener('change', e => {
   const el = e.target;
-  if (el.id === 'sDate' && el.value) { S.sDate = el.value; save(); render(); }
+  if (el.id === 'sDate' && el.value >= '2000-01-01' && el.value <= today() && el.value !== sDate()) {
+    const before = snap(), a = kasAt(); S.sDate = el.value; const b = kasAt();
+    commit(a === b ? 'Tanggal saldo awal diubah' : `Tanggal saldo awal diubah, saldo dompet ${rp(a)} menjadi ${rp(b)}`, before);
+  }
   if (el.dataset.wn) {
     const w = S.wal[+el.dataset.wn], old = w.n, nw = el.value.trim();
     if (!nw || S.wal.some(x => x !== w && x.n === nw)) { el.value = old; return; }
@@ -1831,7 +1995,7 @@ $('#wipe').addEventListener('click', () => openDlg('Hapus semua transaksi?', `<p
 }));
 
 /* versi kode Apps Script terendah yang masih cocok dengan tampilan ini. Naikkan hanya kalau Code.gs harus diperbarui. */
-const GSMIN = 1, gsV = () => +S.gs || 1;
+const GSMIN = 3, gsV = () => +S.gs || 1;
 const salinKode = async b => {
   const lama = b.dataset.t || (b.dataset.t = b.textContent);
   try { const q = await fetch('kode-apps-script.txt', {cache: 'no-store'}), t = q.ok ? await q.text() : ''; if (!t.includes('function doPost')) throw 0; await navigator.clipboard.writeText(t); b.textContent = 'Tersalin'; }
@@ -1845,14 +2009,18 @@ const wire = () => {
   $('#sheetLink').href = /^https:\/\/docs\.google\.com\//.test(S.url || '') ? S.url : '#';
   $('#cnInfo').textContent = `Tersambung ke spreadsheet lewat deployment …${conn.url.split('/').slice(-2)[0].slice(-6)}. Versi kode Apps Script: ${gsV()}.`;
 };
-const boot = d => {
-  S = d; S.angM = S.angM || {}; S.defW = S.defW || {}; S.sisM = S.sisM || {};
-  S.cats = S.cats && S.cats.keluar ? S.cats : JSON.parse(JSON.stringify(CAT0)); CAT = S.cats;
-  confirmed = JSON.stringify(S); undoSnap = null; pull = false;
+/* pelengkap data lama; dikirim ke spreadsheet kalau ada yang ditambahkan */
+const siapkan = () => {
   let mig = freezeD();
+  if (!S.defW._kat) { S.defW._kat = 1; mig = true; }
   S.rut.forEach(x => { if (!x.j) { x.j = 'masuk'; mig = true; } if (x.k === undefined && CAT.masuk.includes(x.n)) { x.k = x.n; mig = true; } });
-  persist(); wire(); setSync('Tersimpan di Sheets'); render();
   if (mig) save();
+};
+const boot = d => {
+  const b = confirmed; isi(d);
+  if (undoSnap && b && conn) undoSnap = JSON.stringify(gabung(JSON.parse(b), JSON.parse(undoSnap), d).S);
+  S = d; CAT = S.cats; confirmed = JSON.stringify(S); pull = false;
+  persist(); wire(); setSync('Tersimpan di Sheets'); render(); siapkan();
 };
 
 /* ---------- sambungan ---------- */
@@ -1881,7 +2049,7 @@ $('#cnForm').addEventListener('submit', async e => {
     conn = c; denied = false; fails = 0; btn.dataset.sure = '';
     if (!jset(CK, c)) { m.className = 'neg'; m.textContent = 'Browser ini menolak menyimpan data. Matikan mode samaran lalu coba lagi.'; return; }
     hideConn();
-    if (same) { persist(); save(); } else boot(d);
+    if (same) { persist(); save(); } else { confirmed = null; undoSnap = null; boot(d); }
   } catch (err) { m.className = 'neg'; m.textContent = why(err); }
   finally { btn.disabled = false; }
 });
@@ -1913,7 +2081,7 @@ new MutationObserver(() => {
   if (anyOv() && !ovPushed) { ovPushed = true; history.pushState({ov: 1}, ''); }
   else if (!anyOv() && ovPushed) { ovPushed = false; history.back(); }
 }).observe($('#sheet').parentNode, {subtree: true, attributes: true, attributeFilter: ['class']});
-addEventListener('popstate', () => { if (ovPushed && anyOv()) { ovPushed = false; document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on')); } });
+addEventListener('popstate', () => { if (ovPushed && anyOv()) { ovPushed = false; ovAtas().classList.remove('on'); } });
 
 const byHash = () => {
   const x = location.hash.slice(1);
@@ -2167,6 +2335,11 @@ body.nopl .adaPl,body.nopl #resBlk,body.nopl nav.tabs [data-r=paylater],body.nop
 .mx .kaS button{width:auto;min-width:32px;min-height:34px;padding:2px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14px;font-weight:600;text-align:center}.mx .kaS button[aria-pressed=true]{background:light-dark(#34405e,#7d8bb0);color:light-dark(#fff,#14181f)}
 .mx .ka td small{display:block;padding:4px 0 0}@media(max-width:699px){.mx .ka td{padding-right:6px}.mx .kaS button{padding:2px 7px;min-width:28px}}.mx .ka th button{width:auto;display:block;margin-top:6px;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--sf);color:var(--ink);font-size:13px;font-weight:600}
 .prow .nl{display:block;font-size:12px;color:var(--mute);font-weight:400}
+
+.hero{background:light-dark(#0b6b75,#0a5359)}.hero .lab,.hero .kp span,.hero .brk{opacity:1}.hero .nx{background:rgba(0,0,0,.22)}
+.prim,.seg button[aria-pressed=true]{color:light-dark(#fff,#06262a)}
+.panel:focus{outline:none}#undo[hidden]{display:none}#toast.info{padding-left:16px}#toast.info .cek{display:none}#toast.info:has(#undo[hidden]){padding-right:16px}
+#late .sbg{flex-wrap:wrap}.sbA{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding-left:46px}
 </style>
 </body>
 </html>
